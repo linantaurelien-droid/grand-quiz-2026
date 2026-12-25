@@ -8,9 +8,7 @@ const io = new Server(server);
 
 const PORT = process.env.PORT || 3000;
 
-app.get('/', (req, res) => {
-  res.send('Grand Quiz 2026 serveur actif');
-});
+app.use(express.static(__dirname));
 
 io.on('connection', (socket) => {
   console.log('Joueur connecté :', socket.id);
