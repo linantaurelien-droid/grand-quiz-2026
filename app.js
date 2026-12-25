@@ -11,6 +11,14 @@ const JOKER_HELP = {
   shield: "Bouclier : protège en cas de mauvaise réponse."
 };
 
+const JOKER_LABEL = {
+  fifty: "50/50",
+  time: "+15s",
+  double: "×2",
+  steal: "Vol",
+  shield: "Bouclier"
+};
+
 function show(id) { sections.forEach((x) => $(x).classList.toggle("hidden", x !== id)); }
 function toast(msg) { $("toast").textContent = msg; $("toast").classList.remove("hidden"); setTimeout(() => $("toast").classList.add("hidden"), 2600); }
 function nickname() { return $("nickname").value.trim() || "Joueur"; }
@@ -34,13 +42,15 @@ function renderRoom() {
     show("game");
     renderQuestion();
     renderScores();
+    renderJokerFeed();
   } else if (room.status === "reveal") {
     show("reveal");
     renderReveal();
     renderScores();
+    renderJokerFeed();
   } else if (room.status === "finished") {
     show("finished");
-    const sorted = [...room.players].sort((a, b) => b.score - a.score);
+    const sorted = [...room.players].sort((a, b) => b.score - a.score || b.correctCount - a.correctCount);
     $("winner").textContent = (sorted[0]?.name || "Quelqu'un") + " remporte la partie !";
     $("finalScores").innerHTML = sorted.map((p, i) => scoreLine(p, i)).join("");
   }
@@ -120,19 +130,43 @@ socket.on("joker:effect", (e) => {
 });
 socket.on("joker:message", toast);
 
+function formatUsedJokers(usedList) {
+  if (!usedList || !usedList.length) return "aucun joker utilisé";
+  return "jokers utilisés : " + usedList.map((k) => JOKER_LABEL[k] || k).join(", ");
+}
+
 function renderScores() {
-  const sorted = [...room.players].sort((a, b) => b.score - a.score);
+  const sorted = [...room.players].sort((a, b) => b.score - a.score || b.correctCount - a.correctCount);
   $("scores").innerHTML = sorted.map((p, i) => scoreLine(p, i)).join("");
   $("answered").textContent = `${room.answerCount}/${room.players.length} réponses reçues`;
 }
-function scoreLine(p, i) { return `<div class="scoreline"><span>${["🥇", "🥈", "🥉"][i] || "•"} ${esc(p.name)}</span><b>${p.score} pts</b></div>`; }
+
+function renderJokerFeed() {
+  const el = $("jokerFeed");
+  if (!el) return;
+  const feed = room.jokerFeed || [];
+  if (!feed.length) {
+    el.textContent = "Aucun joker utilisé pour l'instant.";
+    return;
+  }
+  el.innerHTML = feed.map((item) => `<div>• <b>${esc(item.playerName)}</b> → ${esc(JOKER_LABEL[item.joker] || item.joker)}${item.detail ? " (" + esc(item.detail) + ")" : ""}</div>`).join("");
+}
+
+function scoreLine(p, i) {
+  const ok = p.correctCount ?? 0;
+  const streak = p.streak >= 2 ? ` · 🔥${p.streak}` : "";
+  const used = formatUsedJokers(p.usedJokers);
+  return `<div class="scoreline"><div><span>${["🥇", "🥈", "🥉"][i] || "•"} ${esc(p.name)}</span><div class="muted tiny">✓ ${ok} bonne${ok > 1 ? "s" : ""} réponse${ok > 1 ? "s" : ""}${streak} · ${esc(used)}</div></div><b>${p.score} pts</b></div>`;
+}
+
 function renderReveal() {
   if (!room.result) return;
   clearInterval(ticker);
   $("revealTitle").textContent = "La bonne réponse : " + room.question.a[room.result.correct];
   $("explanation").textContent = room.result.why;
-  $("roundScores").innerHTML = [...room.result.rows].sort((a, b) => b.score - a.score).map((p) => `<div class="scoreline"><span>${esc(p.name)} ${p.correct ? "✓" : "—"}</span><b>+${p.points} · ${p.score} pts</b></div>`).join("");
+  $("roundScores").innerHTML = [...room.result.rows].sort((a, b) => b.score - a.score).map((p) => `<div class="scoreline"><span>${esc(p.name)} ${p.correct ? "✓" : "—"} (total ✓ ${p.correctCount ?? 0})</span><b>+${p.points} · ${p.score} pts</b></div>`).join("");
   const endRound = room.roundQuestion === 10;
   $("nextHint").textContent = endRound ? (room.roundIndex === 4 ? "Dernière question de la partie !" : "Fin de manche : le classement continue, prochaine manche dans quelques secondes…") : "La prochaine question arrive automatiquement…";
 }
+
 function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
