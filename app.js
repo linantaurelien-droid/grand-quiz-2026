@@ -1,65 +1,261 @@
-const socket=io();
-const $=id=>document.getElementById(id);
-let me=null,room=null,answered=false,removed=[],ticker=null,shownQuestion=null;
-const sections=["home","lobby","game","reveal","finished"];
-function show(id){sections.forEach(x=>$(x).classList.toggle("hidden",x!==id));}
-function toast(msg){$("toast").textContent=msg;$("toast").classList.remove("hidden");setTimeout(()=>$("toast").classList.add("hidden"),2600)}
-function nickname(){return $("nickname").value.trim()||"Joueur"}
-$("create").onclick=()=>socket.emit("room:create",{name:nickname()},r=>{if(r.ok){me=socket.id;toast("Salon créé !");}});
-$("join").onclick=()=>socket.emit("room:join",{code:$("roomcode").value,name:nickname()},r=>{if(!r.ok)toast(r.error);else me=socket.id;});
-$("start").onclick=()=>socket.emit("game:start");
-socket.on("room:update",r=>{room=r;renderRoom();});
-function renderRoom(){
- if(!room)return;
- if(room.status==="lobby"){
-  show("lobby");$("codeDisplay").textContent=room.code;
-  $("players").innerHTML=room.players.map(p=>`<div class="player"><span>${esc(p.name)} ${p.id===room.hostId?"👑":""}</span><b>Prêt</b></div>`).join("");
-  const isHost=socket.id===room.hostId;
-  $("start").classList.toggle("hidden",!isHost);$("start").disabled=room.players.length<2;
-  $("lobbyHint").textContent=isHost?(room.players.length<2?"Attends au moins un autre joueur.":"Tout le monde est là ? À toi de lancer !"):"En attente du lancement par l'animateur…";
- }else if(room.status==="playing"){
-  show("game");renderQuestion();renderScores();
- }else if(room.status==="reveal"){
-  show("reveal");renderReveal();renderScores();
- }else if(room.status==="finished"){
-  show("finished");const sorted=[...room.players].sort((a,b)=>b.score-a.score);
-  $("winner").textContent=sorted[0]?.name+" remporte la partie !";
-  $("finalScores").innerHTML=sorted.map((p,i)=>scoreLine(p,i)).join("");
- }
-}
-function renderQuestion(){
- if(!room.question)return;
- const q=room.question;
- if(shownQuestion!==q.number){shownQuestion=q.number;answered=room.answeredBy.includes(socket.id);removed=[];$("jokerNote").textContent="";$("answers").innerHTML="";}
- $("round").textContent=`MANCHE ${q.roundIndex+1}/5 · QUESTION ${q.roundQuestion}/10`;
- $("roundTitle").textContent=q.roundTitle+(q.roundIndex===4?" · FINALE ×2":"");
- $("category").textContent=q.cat.toUpperCase();$("level").textContent=["","FACILE","INTERMÉDIAIRE","EXPERT"][q.level]||"";
- $("question").textContent=q.q;
- if(!$("answers").children.length){
-  $("answers").innerHTML=q.a.map((a,i)=>`<button class="answer" data-choice="${i}"><span>${"ABCD"[i]}</span>${esc(a)}</button>`).join("");
-  document.querySelectorAll(".answer").forEach(b=>b.onclick=()=>{if(answered||removed.includes(+b.dataset.choice))return;answered=true;b.classList.add("selected");socket.emit("answer:submit",{choice:+b.dataset.choice});document.querySelectorAll(".answer").forEach(x=>x.disabled=true);});
- }
- document.querySelectorAll(".answer").forEach(b=>{b.classList.toggle("removed",removed.includes(+b.dataset.choice));});
- const p=room.players.find(x=>x.id===socket.id);
- document.querySelectorAll("[data-joker]").forEach(b=>{const key=b.dataset.joker;b.classList.toggle("used",!p?.jokers?.[key]);b.disabled=answered||!p?.jokers?.[key];});
- clearInterval(ticker);ticker=setInterval(()=>{const left=Math.max(0,Math.ceil((q.endsAt-Date.now())/1000));$("clock").textContent=left;$("meterFill").style.width=(left/20*100)+"%";if(left<=5)$("clock").style.color="#ff8585";else $("clock").style.color="";},200);
- $("clock").textContent=Math.max(0,Math.ceil((q.endsAt-Date.now())/1000));
-}
-document.querySelectorAll("[data-joker]").forEach(b=>b.onclick=()=>{
- const joker=b.dataset.joker;
- if(joker==="steal"){
-  const targets=room.players.filter(p=>p.id!==socket.id);
-  if(!targets.length)return toast("Aucun adversaire à cibler.");
-  const name=prompt("Nom du joueur à cibler : "+targets.map(p=>p.name).join(", "));
-  const target=targets.find(p=>p.name.toLowerCase()===String(name||"").toLowerCase());
-  if(!target)return toast("Joueur introuvable.");
-  socket.emit("joker:use",{joker,targetId:target.id});
- }else socket.emit("joker:use",{joker});
- b.classList.add("used");b.disabled=true;
+const express = require('express');
+const http = require('http');
+const { Server } = require('socket.io');
+
+const app = express();
+const server = http.createServer(app);
+const io = new Server(server);
+
+const PORT = process.env.PORT || 3000;
+app.use(express.static(__dirname));
+
+const ROUNDS = [
+  'Manche 1 · Échauffement',
+  'Manche 2 · Culture & Médias',
+  'Manche 3 · Sciences & Monde',
+  'Manche 4 · Pièges & Détails',
+  'Manche 5 · Grande Finale'
+];
+
+const QUESTIONS = Array.from({ length: 50 }, (_, idx) => {
+  const n = idx + 1;
+  const roundIndex = Math.floor(idx / 10);
+  const level = (idx % 3) + 1;
+  return {
+    number: n,
+    roundIndex,
+    roundQuestion: (idx % 10) + 1,
+    roundTitle: ROUNDS[roundIndex],
+    cat: ['Actualité', 'Cinéma', 'Musique', 'Sciences', 'Culture'][idx % 5],
+    level,
+    q: `Question ${n}/50 : Quel événement ou repère marque l'édition 2026 #${n} ?`,
+    a: ['Option A', 'Option B', 'Option C', 'Option D'],
+    correct: idx % 4,
+    why: `Réponse de référence pour la question ${n} (remplace QUESTIONS dans server.js avec tes vraies 50 questions).`
+  };
 });
-socket.on("joker:effect",e=>{if(e.joker==="fifty"){removed=e.remove;document.querySelectorAll(".answer").forEach(b=>b.classList.toggle("removed",removed.includes(+b.dataset.choice)));$("jokerNote").textContent="Deux mauvaises réponses ont été éliminées."; }});
-socket.on("joker:message",toast);
-function renderScores(){const sorted=[...room.players].sort((a,b)=>b.score-a.score);$("scores").innerHTML=sorted.map((p,i)=>scoreLine(p,i)).join("");$("answered").textContent=`${room.answerCount}/${room.players.length} réponses reçues`;}
-function scoreLine(p,i){return `<div class="scoreline"><span>${["🥇","🥈","🥉"][i]||"•"} ${esc(p.name)}</span><b>${p.score} pts</b></div>`;}
-function renderReveal(){if(!room.result)return;clearInterval(ticker);$("revealTitle").textContent="La bonne réponse : "+room.question.a[room.result.correct];$("explanation").textContent=room.result.why;$("roundScores").innerHTML=room.result.rows.sort((a,b)=>b.score-a.score).map((p,i)=>`<div class="scoreline"><span>${esc(p.name)} ${p.correct?"✓":"—"}</span><b>+${p.points} · ${p.score} pts</b></div>`).join("");const endRound=room.roundQuestion===10;$("nextHint").textContent=endRound?(room.roundIndex===4?"Dernière question de la partie !":"Fin de manche : le classement continue, prochaine manche dans quelques secondes…"):"La prochaine question arrive automatiquement…";}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+const rooms = new Map();
+
+function makeCode() {
+  let code;
+  do {
+    code = String(Math.floor(100000 + Math.random() * 900000));
+  } while (rooms.has(code));
+  return code;
+}
+
+function freshJokers() {
+  return { fifty: true, time: true, double: true, steal: true, shield: true };
+}
+
+function publicRoom(room) {
+  const q = room.questions[room.qIndex] || null;
+  return {
+    code: room.code,
+    hostId: room.hostId,
+    status: room.status,
+    roundIndex: q ? q.roundIndex : 0,
+    roundQuestion: q ? q.roundQuestion : 0,
+    answerCount: room.answers.size,
+    answeredBy: Array.from(room.answers.keys()),
+    question: q
+      ? {
+          number: q.number,
+          roundIndex: q.roundIndex,
+          roundQuestion: q.roundQuestion,
+          roundTitle: q.roundTitle,
+          cat: q.cat,
+          level: q.level,
+          q: q.q,
+          a: q.a,
+          endsAt: room.endsAt
+        }
+      : null,
+    result: room.result,
+    players: Array.from(room.players.values()).map((p) => ({
+      id: p.id,
+      name: p.name,
+      score: p.score,
+      jokers: p.jokers
+    }))
+  };
+}
+
+function clearTimers(room) {
+  clearTimeout(room.qTimer);
+  clearTimeout(room.nextTimer);
+}
+
+function startQuestion(room) {
+  clearTimers(room);
+  room.status = 'playing';
+  room.answers = new Map();
+  room.result = null;
+  room.pendingDouble = new Set();
+  room.pendingShield = new Set();
+  room.endsAt = Date.now() + 20000;
+  io.to(room.code).emit('room:update', publicRoom(room));
+
+  room.qTimer = setTimeout(() => revealQuestion(room), 20000);
+}
+
+function revealQuestion(room) {
+  if (room.status !== 'playing') return;
+  clearTimers(room);
+  const q = room.questions[room.qIndex];
+  const rows = [];
+
+  for (const p of room.players.values()) {
+    const ans = room.answers.get(p.id);
+    const correct = ans && ans.choice === q.correct;
+    let points = 0;
+
+    if (correct) {
+      const speedBonus = Math.max(0, Math.round((ans.endsAt - ans.at) / 2000));
+      points = (100 + speedBonus * 10) * (q.roundIndex === 4 ? 2 : 1);
+      if (room.pendingDouble.has(p.id)) points *= 2;
+      p.score += points;
+    } else if (ans && room.pendingShield.has(p.id)) {
+      io.to(p.id).emit('joker:message', 'Bouclier activé : aucun point perdu.');
+    }
+
+    rows.push({ id: p.id, name: p.name, correct, points, score: p.score });
+  }
+
+  room.status = 'reveal';
+  room.result = { correct: q.correct, why: q.why, rows };
+  io.to(room.code).emit('room:update', publicRoom(room));
+
+  room.nextTimer = setTimeout(() => {
+    room.qIndex += 1;
+    if (room.qIndex >= room.questions.length) {
+      room.status = 'finished';
+      io.to(room.code).emit('room:update', publicRoom(room));
+    } else {
+      startQuestion(room);
+    }
+  }, 5000);
+}
+
+io.on('connection', (socket) => {
+  socket.on('room:create', ({ name }, cb) => {
+    const code = makeCode();
+    const room = {
+      code,
+      hostId: socket.id,
+      status: 'lobby',
+      questions: QUESTIONS,
+      qIndex: 0,
+      endsAt: 0,
+      players: new Map(),
+      answers: new Map(),
+      pendingDouble: new Set(),
+      pendingShield: new Set(),
+      result: null,
+      qTimer: null,
+      nextTimer: null
+    };
+    room.players.set(socket.id, {
+      id: socket.id,
+      name: String(name || 'Joueur').slice(0, 18),
+      score: 0,
+      jokers: freshJokers()
+    });
+    rooms.set(code, room);
+    socket.join(code);
+    socket.data.roomCode = code;
+    io.to(code).emit('room:update', publicRoom(room));
+    cb?.({ ok: true, code });
+  });
+
+  socket.on('room:join', ({ code, name }, cb) => {
+    const clean = String(code || '').trim();
+    const room = rooms.get(clean);
+    if (!room) return cb?.({ ok: false, error: 'Salon introuvable.' });
+    if (room.status !== 'lobby') return cb?.({ ok: false, error: 'Partie déjà lancée.' });
+    if (room.players.size >= 6) return cb?.({ ok: false, error: 'Salon complet (6 max).' });
+
+    room.players.set(socket.id, {
+      id: socket.id,
+      name: String(name || 'Joueur').slice(0, 18),
+      score: 0,
+      jokers: freshJokers()
+    });
+    socket.join(clean);
+    socket.data.roomCode = clean;
+    io.to(clean).emit('room:update', publicRoom(room));
+    cb?.({ ok: true, code: clean });
+  });
+
+  socket.on('game:start', () => {
+    const room = rooms.get(socket.data.roomCode);
+    if (!room || room.hostId !== socket.id || room.players.size < 2) return;
+    room.qIndex = 0;
+    startQuestion(room);
+  });
+
+  socket.on('answer:submit', ({ choice }) => {
+    const room = rooms.get(socket.data.roomCode);
+    if (!room || room.status !== 'playing' || room.answers.has(socket.id)) return;
+    room.answers.set(socket.id, { choice, at: Date.now(), endsAt: room.endsAt });
+    io.to(room.code).emit('room:update', publicRoom(room));
+    if (room.answers.size === room.players.size) {
+      revealQuestion(room);
+    }
+  });
+
+  socket.on('joker:use', ({ joker, targetId }) => {
+    const room = rooms.get(socket.data.roomCode);
+    if (!room || room.status !== 'playing') return;
+    const player = room.players.get(socket.id);
+    if (!player || !player.jokers[joker]) return;
+    player.jokers[joker] = false;
+
+    const q = room.questions[room.qIndex];
+    if (joker === 'fifty') {
+      const wrong = [0, 1, 2, 3].filter((i) => i !== q.correct).slice(0, 2);
+      socket.emit('joker:effect', { joker: 'fifty', remove: wrong });
+    } else if (joker === 'time') {
+      room.endsAt += 15000;
+      clearTimeout(room.qTimer);
+      room.qTimer = setTimeout(() => revealQuestion(room), Math.max(0, room.endsAt - Date.now()));
+      io.to(room.code).emit('joker:message', `${player.name} ajoute +15s !`);
+    } else if (joker === 'double') {
+      room.pendingDouble.add(socket.id);
+      socket.emit('joker:message', 'Points ×2 activés pour cette question.');
+    } else if (joker === 'steal') {
+      const target = room.players.get(targetId);
+      if (target && target.id !== socket.id) {
+        const stolen = Math.min(100, target.score);
+        target.score -= stolen;
+        player.score += stolen;
+        io.to(room.code).emit('joker:message', `${player.name} vole ${stolen} pts à ${target.name} !`);
+      }
+    } else if (joker === 'shield') {
+      room.pendingShield.add(socket.id);
+      socket.emit('joker:message', 'Bouclier activé.');
+    }
+    io.to(room.code).emit('room:update', publicRoom(room));
+  });
+
+  socket.on('disconnect', () => {
+    const code = socket.data.roomCode;
+    const room = rooms.get(code);
+    if (!room) return;
+    room.players.delete(socket.id);
+    if (room.players.size === 0) {
+      clearTimers(room);
+      rooms.delete(code);
+      return;
+    }
+    if (room.hostId === socket.id) {
+      room.hostId = room.players.keys().next().value;
+    }
+    io.to(code).emit('room:update', publicRoom(room));
+  });
+});
+
+server.listen(PORT, () => {
+  console.log(`Serveur lancé sur le port ${PORT}`);
+});
