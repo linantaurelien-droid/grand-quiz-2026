@@ -1,82 +1,35 @@
 const socket = io();
 const $ = (id) => document.getElementById(id);
-
-let room = null;
-let answered = false;
-let removed = [];
-let ticker = null;
-let shownQuestion = null;
-
+let me = null, room = null, answered = false, removed = [], ticker = null, shownQuestion = null;
 const sections = ["home", "lobby", "game", "reveal", "finished"];
 
-function show(id) {
-  sections.forEach((x) => $(x).classList.toggle("hidden", x !== id));
-}
-
-function toast(msg) {
-  const el = $("toast");
-  if (!el) return;
-  el.textContent = msg;
-  el.classList.remove("hidden");
-  clearTimeout(toast._t);
-  toast._t = setTimeout(() => el.classList.add("hidden"), 3000);
-}
-
-function nickname() {
-  return ($("nickname")?.value || "").trim() || "Joueur";
-}
-
-socket.on("connect_error", () => {
-  toast("Connexion au serveur impossible (réessaie dans 10 s).");
-});
-
-$("create").onclick = () => {
-  if (!socket.connected) {
-    toast("Connexion en cours… réessaie dans 2 secondes.");
-    return;
-  }
-  toast("Création du salon…");
-  socket.emit("room:create", { name: nickname() }, (r) => {
-    if (!r || !r.ok) {
-      toast(r?.error || "Erreur lors de la création.");
-    }
-  });
+const JOKER_HELP = {
+  fifty: "50/50 : élimine deux mauvaises réponses sur la question en cours.",
+  time: "+15s : ajoute 15 secondes au minuteur du salon.",
+  double: "×2 : double les points gagnés si ta réponse est juste.",
+  steal: "Vol : transfère jusqu'à 100 points d'un adversaire vers toi.",
+  shield: "Bouclier : protège en cas de mauvaise réponse."
 };
 
-$("join").onclick = () => {
-  const code = ($("roomcode")?.value || "").trim();
-  if (!code) return toast("Entre le code à 6 chiffres.");
-  socket.emit("room:join", { code, name: nickname() }, (r) => {
-    if (!r || !r.ok) toast(r?.error || "Impossible de rejoindre.");
-  });
-};
+function show(id) { sections.forEach((x) => $(x).classList.toggle("hidden", x !== id)); }
+function toast(msg) { $("toast").textContent = msg; $("toast").classList.remove("hidden"); setTimeout(() => $("toast").classList.add("hidden"), 2600); }
+function nickname() { return $("nickname").value.trim() || "Joueur"; }
 
+$("create").onclick = () => socket.emit("room:create", { name: nickname() }, (r) => { if (r?.ok) { me = socket.id; toast("Salon créé !"); } });
+$("join").onclick = () => socket.emit("room:join", { code: $("roomcode").value, name: nickname() }, (r) => { if (!r?.ok) toast(r?.error || "Erreur"); else me = socket.id; });
 $("start").onclick = () => socket.emit("game:start");
-
-socket.on("room:update", (r) => {
-  room = r;
-  renderRoom();
-});
+socket.on("room:update", (r) => { room = r; renderRoom(); });
 
 function renderRoom() {
   if (!room) return;
   if (room.status === "lobby") {
     show("lobby");
     $("codeDisplay").textContent = room.code;
-    $("players").innerHTML = room.players
-      .map(
-        (p) =>
-          `<div class="player"><span>${esc(p.name)} ${p.id === room.hostId ? "👑" : ""}</span><b>Prêt</b></div>`
-      )
-      .join("");
+    $("players").innerHTML = room.players.map((p) => `<div class="player"><span>${esc(p.name)} ${p.id === room.hostId ? "👑" : ""}</span><b>Prêt</b></div>`).join("");
     const isHost = socket.id === room.hostId;
     $("start").classList.toggle("hidden", !isHost);
     $("start").disabled = room.players.length < 2;
-    $("lobbyHint").textContent = isHost
-      ? room.players.length < 2
-        ? "Attends au moins un autre joueur."
-        : "Tout le monde est là ? À toi de lancer !"
-      : "En attente du lancement par l'animateur…";
+    $("lobbyHint").textContent = isHost ? (room.players.length < 2 ? "Attends au moins un autre joueur." : "Tout le monde est là ? À toi de lancer !") : "En attente du lancement par l'animateur…";
   } else if (room.status === "playing") {
     show("game");
     renderQuestion();
@@ -108,11 +61,8 @@ function renderQuestion() {
   $("category").textContent = q.cat.toUpperCase();
   $("level").textContent = ["", "FACILE", "INTERMÉDIAIRE", "EXPERT"][q.level] || "";
   $("question").textContent = q.q;
-
   if (!$("answers").children.length) {
-    $("answers").innerHTML = q.a
-      .map((a, i) => `<button class="answer" data-choice="${i}"><span>${"ABCD"[i]}</span>${esc(a)}</button>`)
-      .join("");
+    $("answers").innerHTML = q.a.map((a, i) => `<button class="answer" data-choice="${i}"><span>${"ABCD"[i]}</span>${esc(a)}</button>`).join("");
     document.querySelectorAll(".answer").forEach((b) => {
       b.onclick = () => {
         if (answered || removed.includes(+b.dataset.choice)) return;
@@ -123,31 +73,27 @@ function renderQuestion() {
       };
     });
   }
-
-  document.querySelectorAll(".answer").forEach((b) => {
-    b.classList.toggle("removed", removed.includes(+b.dataset.choice));
-  });
-
+  document.querySelectorAll(".answer").forEach((b) => { b.classList.toggle("removed", removed.includes(+b.dataset.choice)); });
   const p = room.players.find((x) => x.id === socket.id);
   document.querySelectorAll("[data-joker]").forEach((b) => {
     const key = b.dataset.joker;
-    const ok = !!p?.jokers?.[key];
-    b.classList.toggle("used", !ok);
-    b.disabled = answered || !ok;
+    b.classList.toggle("used", !p?.jokers?.[key]);
+    b.disabled = answered || !p?.jokers?.[key];
   });
-
   clearInterval(ticker);
-  const updateClock = () => {
+  ticker = setInterval(() => {
     const left = Math.max(0, Math.ceil((q.endsAt - Date.now()) / 1000));
     $("clock").textContent = left;
-    $("meterFill").style.width = (left / 20) * 100 + "%";
-    $("clock").style.color = left <= 5 ? "#ff8585" : "";
-  };
-  updateClock();
-  ticker = setInterval(updateClock, 200);
+    $("meterFill").style.width = (left / 20 * 100) + "%";
+    if (left <= 5) $("clock").style.color = "#ff8585";
+    else $("clock").style.color = "";
+  }, 200);
+  $("clock").textContent = Math.max(0, Math.ceil((q.endsAt - Date.now()) / 1000));
 }
 
 document.querySelectorAll("[data-joker]").forEach((b) => {
+  const help = JOKER_HELP[b.dataset.joker];
+  if (help) b.title = help;
   b.onclick = () => {
     const joker = b.dataset.joker;
     if (joker === "steal") {
@@ -168,13 +114,10 @@ document.querySelectorAll("[data-joker]").forEach((b) => {
 socket.on("joker:effect", (e) => {
   if (e.joker === "fifty") {
     removed = e.remove;
-    document.querySelectorAll(".answer").forEach((b) => {
-      b.classList.toggle("removed", removed.includes(+b.dataset.choice));
-    });
+    document.querySelectorAll(".answer").forEach((b) => { b.classList.toggle("removed", removed.includes(+b.dataset.choice)); });
     $("jokerNote").textContent = "Deux mauvaises réponses ont été éliminées.";
   }
 });
-
 socket.on("joker:message", toast);
 
 function renderScores() {
@@ -182,34 +125,14 @@ function renderScores() {
   $("scores").innerHTML = sorted.map((p, i) => scoreLine(p, i)).join("");
   $("answered").textContent = `${room.answerCount}/${room.players.length} réponses reçues`;
 }
-
-function scoreLine(p, i) {
-  return `<div class="scoreline"><span>${["🥇", "🥈", "🥉"][i] || "•"} ${esc(p.name)}</span><b>${p.score} pts</b></div>`;
-}
-
+function scoreLine(p, i) { return `<div class="scoreline"><span>${["🥇", "🥈", "🥉"][i] || "•"} ${esc(p.name)}</span><b>${p.score} pts</b></div>`; }
 function renderReveal() {
   if (!room.result) return;
   clearInterval(ticker);
   $("revealTitle").textContent = "La bonne réponse : " + room.question.a[room.result.correct];
   $("explanation").textContent = room.result.why;
-  $("roundScores").innerHTML = [...room.result.rows]
-    .sort((a, b) => b.score - a.score)
-    .map((p) => `<div class="scoreline"><span>${esc(p.name)} ${p.correct ? "✓" : "—"}</span><b>+${p.points} · ${p.score} pts</b></div>`)
-    .join("");
+  $("roundScores").innerHTML = [...room.result.rows].sort((a, b) => b.score - a.score).map((p) => `<div class="scoreline"><span>${esc(p.name)} ${p.correct ? "✓" : "—"}</span><b>+${p.points} · ${p.score} pts</b></div>`).join("");
   const endRound = room.roundQuestion === 10;
-  $("nextHint").textContent = endRound
-    ? room.roundIndex === 4
-      ? "Dernière question de la partie !"
-      : "Fin de manche : le classement continue, prochaine manche dans quelques secondes…"
-    : "La prochaine question arrive automatiquement…";
+  $("nextHint").textContent = endRound ? (room.roundIndex === 4 ? "Dernière question de la partie !" : "Fin de manche : le classement continue, prochaine manche dans quelques secondes…") : "La prochaine question arrive automatiquement…";
 }
-
-function esc(s) {
-  return String(s).replace(/[&<>"']/g, (c) => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  }[c]));
-}
+function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
