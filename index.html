@@ -1,13 +1,107 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#11142b"><title>Le Grand Quiz 2026</title><link rel="stylesheet" href="/style.css"></head>
 <body><main class="shell">
-<header><div class="brand">✦ LE GRAND QUIZ <b>2026</b></div><div class="tag">ÉDITION ACTUALITÉ</div></header>
-<section id="home" class="panel hero"><div class="eyebrow">LE PLATEAU EST À VOUS</div><h1>Qui sera le<br><span>champion 2026 ?</span></h1><p>Jouez en direct, défiez vos proches et gardez vos jokers pour le bon moment.</p>
-<div class="entry"><label>Ton pseudo</label><input id="nickname" maxlength="18" placeholder="Ex. Alex" value=""><button id="create" class="primary">Créer une partie</button><div class="or">OU REJOINDRE UN SALON</div><input id="roomcode" inputmode="numeric" maxlength="6" placeholder="Code à 6 chiffres"><button id="join" class="secondary">Rejoindre</button></div><p class="tiny">2 à 6 joueurs · 5 manches · 50 questions · 20 secondes par question</p></section>
-<section id="lobby" class="panel hidden"><div class="eyebrow">SALON PRIVÉ</div><h2>Code de la partie</h2><div class="code" id="codeDisplay">------</div><p class="muted">Partage ce code avec les autres joueurs.</p><div id="players" class="players"></div><p id="lobbyHint" class="muted"></p><button id="start" class="primary" disabled>Lancer la partie</button></section>
-<section id="game" class="hidden"><div class="gamebar"><span id="round">MANCHE 1 · QUESTION 1/10</span><span id="clock">20</span></div><div class="meter"><div id="meterFill"></div></div><div class="panel question"><div class="eyebrow" id="roundTitle">MANCHE 1</div><div class="eyebrow" id="category">ACTUALITÉ</div><div class="level" id="level">FACILE</div><h2 id="question">Question</h2><div id="answers" class="answers"></div><div class="jokerTitle">TES JOKERS</div><div class="jokers">
-<button data-joker="fifty">½ <small>50/50</small></button><button data-joker="time">＋15s <small>Temps</small></button><button data-joker="double">×2 <small>Points</small></button><button data-joker="steal">↗ <small>Vol</small></button><button data-joker="shield">⬡ <small>Bouclier</small></button></div><div id="jokerNote" class="muted tiny"></div><div id="jokerLegend" class="muted tiny"><b>50/50</b> : retire 2 mauvaises réponses · <b>+15s</b> : ajoute 15 s au chrono · <b>×2</b> : double les points si bonne réponse · <b>Vol</b> : vole jusqu'à 100 pts à un joueur · <b>Bouclier</b> : protège en cas d'erreur</div></div><div class="panel"><h3>Classement en direct</h3><div id="scores"></div><div id="answered" class="muted tiny"></div><h4 class="tiny" style="margin-top:12px;">Jokers utilisés</h4><div id="jokerFeed" class="muted tiny"></div></div></section>
-<section id="reveal" class="panel hidden"><div class="eyebrow">RÉPONSE ET CLASSEMENT</div><h2 id="revealTitle">Bonne réponse</h2><p id="explanation"></p><div id="roundScores"></div><p class="muted" id="nextHint">La prochaine question arrive automatiquement…</p></section>
-<section id="finished" class="panel hidden"><div class="eyebrow">FIN DE LA PARTIE</div><h1>🏆 Bravo !</h1><h2 id="winner"></h2><div id="finalScores"></div><button class="primary" onclick="location.reload()">Nouvelle partie</button></section>
-<div id="toast" class="toast hidden"></div><footer>LE GRAND QUIZ 2026 · Le savoir fait gagner.</footer></main>
+<header><div class="brand">✦ LE GRAND QUIZ <b>2026</b></div><div class="tag">ÉDITION ACTUALITÉ 2026</div></header>
+
+<section id="home" class="panel hero">
+  <div class="eyebrow">LE PLATEAU EST À VOUS</div>
+  <h1>Qui sera le<br><span>champion 2026 ?</span></h1>
+  <p>Jouez en direct, défiez vos proches et gardez vos jokers pour le bon moment.</p>
+  <div class="entry">
+    <label for="nickname">Ton pseudo (animateur ou invité)</label>
+    <input id="nickname" maxlength="18" placeholder="Ex. Alex (obligatoire pour jouer)" value="">
+    <button id="create" class="primary">Créer une partie (Animateur)</button>
+    <div class="or">OU REJOINDRE AVEC UN CODE</div>
+    <label for="joinNickname" class="tiny">Pseudo du joueur invité (optionnel si identique ci-dessus)</label>
+    <input id="joinNickname" maxlength="18" placeholder="Ton pseudo invité" value="">
+    <input id="roomcode" inputmode="numeric" maxlength="6" placeholder="Code à 6 chiffres">
+    <button id="join" class="secondary">Rejoindre le salon</button>
+  </div>
+  <p class="tiny">2 à 6 joueurs · 5 manches · Actualité 2026 · Contrôle animateur</p>
+</section>
+
+<section id="lobby" class="panel hidden">
+  <div class="eyebrow">SALON PRIVÉ</div>
+  <h2>Code de la partie</h2>
+  <div class="code" id="codeDisplay">------</div>
+  <p class="muted">Partage ce code : chaque invité choisira son pseudo en entrant.</p>
+  <div id="players" class="players"></div>
+  <p id="lobbyHint" class="muted"></p>
+  <button id="start" class="primary" disabled>Lancer la partie</button>
+</section>
+
+<section id="game" class="hidden">
+  <div class="gamebar"><span id="round">MANCHE 1 · QUESTION 1/10</span><span id="clock">20</span></div>
+  <div class="meter"><div id="meterFill"></div></div>
+  <div class="panel question">
+    <div class="eyebrow" id="roundTitle">MANCHE 1</div>
+    <div class="eyebrow" id="category">ACTUALITÉ 2026</div>
+    <div class="level" id="level">MOYEN</div>
+    <h2 id="question">Question</h2>
+    <div id="answers" class="answers"></div>
+    <div class="jokerTitle">TES JOKERS</div>
+    <div class="jokers">
+      <button data-joker="fifty">½ <small>50/50</small></button>
+      <button data-joker="time">＋15s <small>Temps</small></button>
+      <button data-joker="double">×2 <small>Points</small></button>
+      <button data-joker="steal">↗ <small>Vol</small></button>
+      <button data-joker="shield">⬡ <small>Bouclier</small></button>
+    </div>
+    <div id="jokerNote" class="muted tiny"></div>
+    <div id="jokerLegend" class="muted tiny"><b>50/50</b> : retire 2 choix · <b>+15s</b> : +15 s · <b>×2</b> : points doublés · <b>Vol</b> : jusqu'à 100 pts · <b>Bouclier</b> : protège l'erreur</div>
+  </div>
+
+  <div id="hostControls" class="panel hidden">
+    <h3>Contrôle Animateur 👑</h3>
+    <div class="jokers">
+      <button id="hostNext" class="secondary">Question suivante</button>
+      <button id="hostCheckpoint" class="secondary">Point scores &amp; jokers</button>
+      <button id="hostFinish" class="secondary">Clôturer</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>Classement en direct</h3>
+    <div id="scores"></div>
+    <div id="answered" class="muted tiny"></div>
+    <h4 class="tiny" style="margin-top:12px;">Jokers utilisés</h4>
+    <div id="jokerFeed" class="muted tiny"></div>
+  </div>
+</section>
+
+<section id="checkpoint" class="panel hidden">
+  <div class="eyebrow">POINT ANIMATEUR</div>
+  <h2>Scores &amp; jokers en cours</h2>
+  <div id="checkpointScores"></div>
+  <h3 style="margin-top:14px;">État des jokers par joueur</h3>
+  <div id="checkpointJokers" class="tiny"></div>
+  <div id="checkpointHostActions" class="hidden" style="margin-top:14px;">
+    <button id="hostResume" class="primary">Reprendre la question suivante</button>
+  </div>
+  <p class="muted tiny" id="checkpointWait">En attente de l'animateur…</p>
+</section>
+
+<section id="reveal" class="panel hidden">
+  <div class="eyebrow">RÉPONSE ET CLASSEMENT</div>
+  <h2 id="revealTitle">Bonne réponse</h2>
+  <p id="explanation"></p>
+  <div id="roundScores"></div>
+  <div id="revealHostActions" class="hidden" style="margin-top:12px;">
+    <button id="hostNextFromReveal" class="primary">Passer à la question suivante</button>
+    <button id="hostCheckpointFromReveal" class="secondary">Point scores &amp; jokers</button>
+  </div>
+  <p class="muted" id="nextHint">L'animateur contrôle le passage à la question suivante.</p>
+</section>
+
+<section id="finished" class="panel hidden">
+  <div class="eyebrow">FIN DE LA PARTIE</div>
+  <h1>🏆 Bravo !</h1>
+  <h2 id="winner"></h2>
+  <div id="finalScores"></div>
+  <button class="primary" onclick="location.reload()">Nouvelle partie</button>
+</section>
+
+<div id="toast" class="toast hidden"></div>
+<footer>LE GRAND QUIZ 2026 · Le savoir fait gagner.</footer>
+</main>
 <script src="/socket.io/socket.io.js"></script><script src="/app.js"></script></body></html>
