@@ -22,7 +22,6 @@ const ROUNDS = [
   'Manche 5 · Grande Finale'
 ];
 
-// 50 questions de test (remplace par tes vraies questions plus tard si tu veux)
 const QUESTIONS = Array.from({ length: 50 }, (_, idx) => {
   const n = idx + 1;
   const roundIndex = Math.floor(idx / 10);
@@ -147,7 +146,6 @@ function revealQuestion(room) {
 io.on('connection', (socket) => {
   console.log('Joueur connecté :', socket.id);
 
-  // CRÉER UN SALON
   socket.on('room:create', ({ name }, cb) => {
     const code = makeCode();
     const room = {
@@ -178,7 +176,6 @@ io.on('connection', (socket) => {
     cb?.({ ok: true, code });
   });
 
-  // REJOINDRE UN SALON
   socket.on('room:join', ({ code, name }, cb) => {
     const clean = String(code || '').trim();
     const room = rooms.get(clean);
@@ -198,7 +195,6 @@ io.on('connection', (socket) => {
     cb?.({ ok: true, code: clean });
   });
 
-  // LANCER LA PARTIE
   socket.on('game:start', () => {
     const room = rooms.get(socket.data.roomCode);
     if (!room || room.hostId !== socket.id || room.players.size < 2) return;
@@ -206,7 +202,67 @@ io.on('connection', (socket) => {
     startQuestion(room);
   });
 
-  // SOUMETTRE UNE RÉPONSE
   socket.on('answer:submit', ({ choice }) => {
     const room = rooms.get(socket.data.roomCode);
-    if (!room || room.status !== 'playing' || room.answers.has(
+    if (!room || room.status !== 'playing' || room.answers.has(socket.id)) return;
+    room.answers.set(socket.id, { choice, at: Date.now(), endsAt: room.endsAt });
+    io.to(room.code).emit('room:update', publicRoom(room));
+    if (room.answers.size === room.players.size) {
+      revealQuestion(room);
+    }
+  });
+
+  socket.on('joker:use', ({ joker, targetId }) => {
+    const room = rooms.get(socket.data.roomCode);
+    if (!room || room.status !== 'playing') return;
+    const player = room.players.get(socket.id);
+    if (!player || !player.jokers[joker]) return;
+    player.jokers[joker] = false;
+
+    const q = room.questions[room.qIndex];
+    if (joker === 'fifty') {
+      const wrong = [0, 1, 2, 3].filter((i) => i !== q.correct).slice(0, 2);
+      socket.emit('joker:effect', { joker: 'fifty', remove: wrong });
+    } else if (joker === 'time') {
+      room.endsAt += 15000;
+      clearTimeout(room.qTimer);
+      room.qTimer = setTimeout(() => revealQuestion(room), Math.max(0, room.endsAt - Date.now()));
+      io.to(room.code).emit('joker:message', `${player.name} ajoute +15s !`);
+    } else if (joker === 'double') {
+      room.pendingDouble.add(socket.id);
+      socket.emit('joker:message', 'Points ×2 activés pour cette question.');
+    } else if (joker === 'steal') {
+      const target = room.players.get(targetId);
+      if (target && target.id !== socket.id) {
+        const stolen = Math.min(100, target.score);
+        target.score -= stolen;
+        player.score += stolen;
+        io.to(room.code).emit('joker:message', `${player.name} vole ${stolen} pts à ${target.name} !`);
+      }
+    } else if (joker === 'shield') {
+      room.pendingShield.add(socket.id);
+      socket.emit('joker:message', 'Bouclier activé.');
+    }
+    io.to(room.code).emit('room:update', publicRoom(room));
+  });
+
+  socket.on('disconnect', () => {
+    const code = socket.data.roomCode;
+    const room = rooms.get(code);
+    if (!room) return;
+    room.players.delete(socket.id);
+    if (room.players.size === 0) {
+      clearTimers(room);
+      rooms.delete(code);
+      return;
+    }
+    if (room.hostId === socket.id) {
+      room.hostId = room.players.keys().next().value;
+    }
+    io.to(code).emit('room:update', publicRoom(room));
+  });
+});
+
+server.listen(PORT, () => {
+  console.log(`Serveur lancé sur le port ${PORT}`);
+});
