@@ -248,6 +248,13 @@ function freshJokers() {
   return { fifty: true, time: true, double: true, steal: true, shield: true };
 }
 
+function pushJokerFeed(room, playerName, joker, detail = '') {
+  room.jokerFeed.unshift({ playerName, joker, detail });
+  if (room.jokerFeed.length > 8) {
+    room.jokerFeed.pop();
+  }
+}
+
 function publicRoom(room) {
   const q = room.questions[room.qIndex] || null;
   return {
@@ -258,6 +265,7 @@ function publicRoom(room) {
     roundQuestion: q ? q.roundQuestion : 0,
     answerCount: room.answers.size,
     answeredBy: Array.from(room.answers.keys()),
+    jokerFeed: room.jokerFeed,
     question: q
       ? {
           number: q.number,
@@ -276,6 +284,9 @@ function publicRoom(room) {
       id: p.id,
       name: p.name,
       score: p.score,
+      correctCount: p.correctCount,
+      streak: p.streak,
+      usedJokers: p.usedJokers,
       jokers: p.jokers
     }))
   };
@@ -311,15 +322,27 @@ function revealQuestion(room) {
     let points = 0;
 
     if (correct) {
+      p.correctCount += 1;
+      p.streak += 1;
       const speedBonus = Math.max(0, Math.round((ans.endsAt - ans.at) / 2000));
       points = (100 + speedBonus * 10) * (q.roundIndex === 4 ? 2 : 1);
       if (room.pendingDouble.has(p.id)) points *= 2;
       p.score += points;
-    } else if (ans && room.pendingShield.has(p.id)) {
-      io.to(p.id).emit('joker:message', 'Bouclier activé : aucun point perdu.');
+    } else {
+      p.streak = 0;
+      if (ans && room.pendingShield.has(p.id)) {
+        io.to(p.id).emit('joker:message', 'Bouclier activé : aucun point perdu.');
+      }
     }
 
-    rows.push({ id: p.id, name: p.name, correct, points, score: p.score });
+    rows.push({
+      id: p.id,
+      name: p.name,
+      correct,
+      points,
+      score: p.score,
+      correctCount: p.correctCount
+    });
   }
 
   room.status = 'reveal';
@@ -353,6 +376,7 @@ io.on('connection', (socket) => {
       answers: new Map(),
       pendingDouble: new Set(),
       pendingShield: new Set(),
+      jokerFeed: [],
       result: null,
       qTimer: null,
       nextTimer: null
@@ -361,6 +385,9 @@ io.on('connection', (socket) => {
       id: socket.id,
       name: String(name || 'Joueur').slice(0, 18),
       score: 0,
+      correctCount: 0,
+      streak: 0,
+      usedJokers: [],
       jokers: freshJokers()
     });
     rooms.set(code, room);
@@ -381,6 +408,9 @@ io.on('connection', (socket) => {
       id: socket.id,
       name: String(name || 'Joueur').slice(0, 18),
       score: 0,
+      correctCount: 0,
+      streak: 0,
+      usedJokers: [],
       jokers: freshJokers()
     });
     socket.join(clean);
@@ -412,19 +442,23 @@ io.on('connection', (socket) => {
     const player = room.players.get(socket.id);
     if (!player || !player.jokers[joker]) return;
     player.jokers[joker] = false;
+    player.usedJokers.push(joker);
 
     const q = room.questions[room.qIndex];
     if (joker === 'fifty') {
       const wrong = [0, 1, 2, 3].filter((i) => i !== q.correct).slice(0, 2);
       socket.emit('joker:effect', { joker: 'fifty', remove: wrong });
+      pushJokerFeed(room, player.name, joker, '2 choix retirés');
     } else if (joker === 'time') {
       room.endsAt += 15000;
       clearTimeout(room.qTimer);
       room.qTimer = setTimeout(() => revealQuestion(room), Math.max(0, room.endsAt - Date.now()));
       io.to(room.code).emit('joker:message', `${player.name} ajoute +15s !`);
+      pushJokerFeed(room, player.name, joker, '+15 s');
     } else if (joker === 'double') {
       room.pendingDouble.add(socket.id);
       socket.emit('joker:message', 'Points ×2 activés pour cette question.');
+      pushJokerFeed(room, player.name, joker, 'question en cours');
     } else if (joker === 'steal') {
       const target = room.players.get(targetId);
       if (target && target.id !== socket.id) {
@@ -432,10 +466,14 @@ io.on('connection', (socket) => {
         target.score -= stolen;
         player.score += stolen;
         io.to(room.code).emit('joker:message', `${player.name} vole ${stolen} pts à ${target.name} !`);
+        pushJokerFeed(room, player.name, joker, `-${stolen} pts à ${target.name}`);
+      } else {
+        pushJokerFeed(room, player.name, joker);
       }
     } else if (joker === 'shield') {
       room.pendingShield.add(socket.id);
       socket.emit('joker:message', 'Bouclier activé.');
+      pushJokerFeed(room, player.name, joker, 'protection active');
     }
     io.to(room.code).emit('room:update', publicRoom(room));
   });
