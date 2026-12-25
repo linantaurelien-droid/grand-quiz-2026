@@ -78,6 +78,7 @@ function renderRoom() {
     $("players").innerHTML = room.players
       .map((p) => `<div class="player"><span>${esc(p.name)} ${p.id === room.hostId ? "👑" : ""}</span><b>Prêt</b></div>`)
       .join("");
+    $("hostJokerBrief")?.classList.toggle("hidden", !host);
     $("start").classList.toggle("hidden", !host);
     $("start").disabled = room.players.length < 2;
     $("lobbyHint").textContent = host
