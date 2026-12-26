@@ -133,11 +133,11 @@ function renderQuestion() {
     $("jokerNote").textContent = "";
     $("answers").innerHTML = "";
   }
-  const basePts = q.level === 3 ? 250 : 150;
+  const basePts = q.level === 3 ? 2 : 1;
   $("round").textContent = `MANCHE ${q.roundIndex + 1}/5 · QUESTION ${q.roundQuestion}/10 (total ${q.number}/${room.totalQuestions})`;
-  $("roundTitle").textContent = q.roundTitle + (q.roundIndex === 4 ? " · FINALE ×2" : "");
+  $("roundTitle").textContent = q.roundTitle + (q.roundIndex === 4 ? " · ×2 AU PLUS RAPIDE" : "");
   $("category").textContent = q.cat.toUpperCase();
-  $("level").textContent = `${["", "FACILE", "MOYEN", "DIFFICILE"][q.level] || ""} · ${basePts} PTS`;
+  $("level").textContent = `${["", "FACILE", "MOYEN", "DIFFICILE"][q.level] || ""} · ${basePts} PT${basePts > 1 ? "S" : ""}`;
   $("question").textContent = q.q;
 
   if (!$("answers").children.length) {
@@ -237,7 +237,7 @@ function renderReveal(host) {
   $("explanation").textContent = room.result.why;
   $("roundScores").innerHTML = [...room.result.rows]
     .sort((a, b) => b.score - a.score)
-    .map((p) => `<div class="scoreline"><span>${esc(p.name)} ${p.correct ? "✓" : "—"}</span><b>+${p.points} · ${p.score} pts</b></div>`)
+    .map((p) => `<div class="scoreline"><span>${esc(p.name)} ${p.correct ? "✓" : "—"}${p.fastest ? " ⚡" : ""}</span><b>+${p.points} · ${p.score} pts</b></div>`)
     .join("");
   $("revealHostActions").classList.toggle("hidden", !host);
   $("nextHint").textContent = host
