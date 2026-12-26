@@ -20,7 +20,6 @@ const ROUNDS = [
 ];
 
 const QUESTIONS = [
-  // ANATOMIE & PHYSIOLOGIE (10)
   { cat: 'Anatomie', level: 2,
     q: 'Quelle cavité du cœur propulse le sang oxygéné dans l’aorte ?',
     a: ['L’oreillette droite', 'Le ventricule gauche', 'Le ventricule droit', 'L’oreillette gauche'], correct: 1,
@@ -71,8 +70,6 @@ const QUESTIONS = [
     a: ['Le tendon rotulien', 'Le tendon d’Achille', 'Le tendon bicipital', 'Le tendon quadricipital'], correct: 1,
     hint: 'Il relie les muscles du mollet au calcanéus.',
     why: 'Le tendon calcanéen (d’Achille) transmet la force de propulsion de la marche et de la course.' },
-
-  // NUTRITION & MÉTABOLISME (10)
   { cat: 'Nutrition', level: 2,
     q: 'Quelle vitamine est synthétisée dans la peau sous l’effet des UVB ?',
     a: ['Vitamine A', 'Vitamine D', 'Vitamine E', 'Vitamine K'], correct: 1,
@@ -123,8 +120,6 @@ const QUESTIONS = [
     a: ['Une tisane sans sucre', 'L’alcool', 'L’eau pétillante nature', 'Un bouillon clair peu salé'], correct: 1,
     hint: 'Effet diurétique et impact métabolique/hépatique.',
     why: 'L’alcool n’hydrate pas efficacement et comporte des risques sanitaires dès faibles doses.' },
-
-  // MICROBIOLOGIE, IMMUNITÉ & MALADIES (10)
   { cat: 'Immunologie', level: 2,
     q: 'Quel type de globule blanc produit principalement les anticorps ?',
     a: ['Les neutrophiles', 'Les lymphocytes B (plasmocytes)', 'Les monocytes', 'Les éosinophiles'], correct: 1,
@@ -175,8 +170,6 @@ const QUESTIONS = [
     a: ['Une carie dentaire', 'L’extension de l’ischémie cérébrale et l’œdème', 'Une fracture du fémur', 'Une otite externe'], correct: 1,
     hint: '« Le temps, c’est du cerveau. »',
     why: 'Chaque minute sans reperfusion entraîne la mort de neurones et des séquelles durables.' },
-
-  // PRÉVENTION, PREMIERS SECOURS & SANTÉ PUBLIQUE (10)
   { cat: 'Prévention', level: 2,
     q: 'Quel numéro d’urgence européen fonctionne dans tous les États membres de l’UE ?',
     a: ['112', '114', '115', '118'], correct: 0,
@@ -227,8 +220,6 @@ const QUESTIONS = [
     a: ['Sa capacité à détecter les vrais malades', 'Sa capacité à exclure les personnes saines', 'Son coût unitaire', 'Sa rapidité de rendu'], correct: 0,
     hint: 'Plus elle est haute, moins il y a de faux négatifs.',
     why: 'Sensibilité = vrais positifs / (vrais positifs + faux négatifs).' },
-
-  // PHARMACOLOGIE, SOMMEIL & SANTÉ MENTALE (10)
   { cat: 'Pharmacologie', level: 2,
     q: 'Quel est le risque principal d’un surdosage en paracétamol ?',
     a: ['Une insuffisance rénale isolée', 'Une toxicité hépatique sévère (cytolyse)', 'Une surdité définitive', 'Une hypoglycémie'], correct: 1,
@@ -398,12 +389,8 @@ function revealQuestion(room) {
       p.correctCount += 1;
       p.streak += 1;
       points = basePoints;
-      if (q.roundIndex === 4 && p.id === fastestWinnerId) {
-        points *= 2;
-      }
-      if (room.pendingDouble.has(p.id)) {
-        points *= 2;
-      }
+      if (q.roundIndex === 4 && p.id === fastestWinnerId) points *= 2;
+      if (room.pendingDouble.has(p.id)) points *= 2;
       p.score += points;
     } else {
       p.streak = 0;
@@ -502,7 +489,6 @@ io.on('connection', (socket) => {
     startQuestion(room);
   });
 
-  // Réservé exclusivement à l'animateur : les joueurs ne peuvent jamais passer de question.
   socket.on('host:next', () => {
     const room = rooms.get(socket.data.roomCode);
     if (!room || room.hostId !== socket.id) return;
@@ -542,7 +528,6 @@ io.on('connection', (socket) => {
     io.to(room.code).emit('room:update', publicRoom(room));
   });
 
-  // Enregistrer une réponse n'avance JAMAIS la question : seul l'animateur passe à la suite.
   socket.on('answer:submit', ({ choice }) => {
     const room = rooms.get(socket.data.roomCode);
     if (!room || room.status !== 'playing' || room.answers.has(socket.id)) return;
