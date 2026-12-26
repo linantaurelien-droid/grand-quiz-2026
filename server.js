@@ -1,3 +1,24 @@
+const express = require('express');
+const http = require('http');
+const { Server } = require('socket.io');
+
+const app = express();
+const server = http.createServer(app);
+const io = new Server(server, {
+  cors: { origin: '*', methods: ['GET', 'POST'] }
+});
+
+const PORT = process.env.PORT || 3000;
+app.use(express.static(__dirname));
+
+const ROUNDS = [
+  'Manche 1 · Anatomie & Physiologie',
+  'Manche 2 · Nutrition & Métabolisme',
+  'Manche 3 · Microbiologie & Immunité',
+  'Manche 4 · Prévention & Urgences',
+  'Manche 5 · Grande Finale Santé (×2 rapide)'
+];
+
 const QUESTIONS = [
   // ANATOMIE & PHYSIOLOGIE (10)
   { cat: 'Anatomie', level: 2,
@@ -259,3 +280,328 @@ const QUESTIONS = [
     hint: 'Effet à la fois somatique et psychique.',
     why: 'L’exercice régulier agit sur la plasticité cérébrale, l’inflammation de bas grade et la santé cardiovasculaire.' }
 ];
+
+const rooms = new Map();
+
+function makeCode() {
+  let code;
+  do { code = String(Math.floor(100000 + Math.random() * 900000)); } while (rooms.has(code));
+  return code;
+}
+
+function shuffleQuestions(list) {
+  const copy = list.map((item) => ({ ...item, a: [...item.a] }));
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy.slice(0, 50).map((q, idx) => {
+    const roundIndex = Math.floor(idx / 10);
+    return {
+      ...q,
+      number: idx + 1,
+      roundIndex,
+      roundQuestion: (idx % 10) + 1,
+      roundTitle: ROUNDS[roundIndex]
+    };
+  });
+}
+
+function freshJokers() {
+  return { fifty: true, time: true, double: true, hint: true, shield: true };
+}
+
+function pushJokerFeed(room, playerName, joker, detail = '') {
+  room.jokerFeed.unshift({ playerName, joker, detail });
+  if (room.jokerFeed.length > 10) room.jokerFeed.pop();
+}
+
+function publicRoom(room) {
+  const q = room.questions[room.qIndex] || null;
+  return {
+    code: room.code,
+    hostId: room.hostId,
+    status: room.status,
+    totalQuestions: room.questions.length,
+    roundIndex: q ? q.roundIndex : 0,
+    roundQuestion: q ? q.roundQuestion : 0,
+    answerCount: room.answers.size,
+    answeredBy: Array.from(room.answers.keys()),
+    jokerFeed: room.jokerFeed,
+    question: q
+      ? {
+          number: q.number,
+          roundIndex: q.roundIndex,
+          roundQuestion: q.roundQuestion,
+          roundTitle: q.roundTitle,
+          cat: q.cat,
+          level: q.level,
+          q: q.q,
+          a: q.a,
+          endsAt: room.endsAt
+        }
+      : null,
+    result: room.result,
+    players: Array.from(room.players.values()).map((p) => ({
+      id: p.id,
+      name: p.name,
+      score: p.score,
+      correctCount: p.correctCount,
+      streak: p.streak,
+      usedJokers: p.usedJokers,
+      jokers: p.jokers
+    }))
+  };
+}
+
+function clearTimers(room) {
+  clearTimeout(room.qTimer);
+}
+
+function startQuestion(room) {
+  clearTimers(room);
+  room.status = 'playing';
+  room.answers = new Map();
+  room.result = null;
+  room.pendingDouble = new Set();
+  room.pendingShield = new Set();
+  room.endsAt = Date.now() + 20000;
+  io.to(room.code).emit('room:update', publicRoom(room));
+  room.qTimer = setTimeout(() => revealQuestion(room), 20000);
+}
+
+function revealQuestion(room) {
+  if (room.status !== 'playing') return;
+  clearTimers(room);
+  const q = room.questions[room.qIndex];
+  const basePoints = q.level === 3 ? 2 : 1;
+  const rows = [];
+
+  let fastestWinnerId = null;
+  if (q.roundIndex === 4) {
+    let bestTime = Infinity;
+    for (const p of room.players.values()) {
+      const ans = room.answers.get(p.id);
+      if (ans && ans.choice === q.correct && ans.at < bestTime) {
+        bestTime = ans.at;
+        fastestWinnerId = p.id;
+      }
+    }
+  }
+
+  for (const p of room.players.values()) {
+    const ans = room.answers.get(p.id);
+    const correct = ans && ans.choice === q.correct;
+    let points = 0;
+
+    if (correct) {
+      p.correctCount += 1;
+      p.streak += 1;
+      points = basePoints;
+      if (q.roundIndex === 4 && p.id === fastestWinnerId) {
+        points *= 2;
+      }
+      if (room.pendingDouble.has(p.id)) {
+        points *= 2;
+      }
+      p.score += points;
+    } else {
+      p.streak = 0;
+      if (ans && room.pendingShield.has(p.id)) {
+        io.to(p.id).emit('joker:message', 'Bouclier activé : aucun point perdu.');
+      }
+    }
+
+    rows.push({
+      id: p.id,
+      name: p.name,
+      correct,
+      points,
+      score: p.score,
+      correctCount: p.correctCount,
+      fastest: q.roundIndex === 4 && p.id === fastestWinnerId
+    });
+  }
+
+  room.status = 'reveal';
+  room.result = { correct: q.correct, why: q.why, rows };
+  io.to(room.code).emit('room:update', publicRoom(room));
+}
+
+io.on('connection', (socket) => {
+  socket.on('room:create', ({ name }, cb) => {
+    const cleanName = String(name || '').trim().slice(0, 18);
+    if (!cleanName) return cb?.({ ok: false, error: 'Pseudo obligatoire.' });
+
+    const code = makeCode();
+    const room = {
+      code,
+      hostId: socket.id,
+      status: 'lobby',
+      questions: shuffleQuestions(QUESTIONS),
+      qIndex: 0,
+      endsAt: 0,
+      players: new Map(),
+      answers: new Map(),
+      pendingDouble: new Set(),
+      pendingShield: new Set(),
+      jokerFeed: [],
+      result: null,
+      qTimer: null
+    };
+    room.players.set(socket.id, {
+      id: socket.id,
+      name: cleanName,
+      score: 0,
+      correctCount: 0,
+      streak: 0,
+      usedJokers: [],
+      jokers: freshJokers()
+    });
+    rooms.set(code, room);
+    socket.join(code);
+    socket.data.roomCode = code;
+    io.to(code).emit('room:update', publicRoom(room));
+    cb?.({ ok: true, code });
+  });
+
+  socket.on('room:join', ({ code, name }, cb) => {
+    const clean = String(code || '').trim();
+    const cleanName = String(name || '').trim().slice(0, 18);
+    if (!cleanName) return cb?.({ ok: false, error: 'Pseudo requis pour rejoindre.' });
+
+    const room = rooms.get(clean);
+    if (!room) return cb?.({ ok: false, error: 'Salon introuvable.' });
+    if (room.status !== 'lobby') return cb?.({ ok: false, error: 'Partie déjà lancée.' });
+    if (room.players.size >= 6) return cb?.({ ok: false, error: 'Salon complet (6 max).' });
+
+    const duplicate = Array.from(room.players.values()).some(
+      (p) => p.name.toLowerCase() === cleanName.toLowerCase()
+    );
+    if (duplicate) return cb?.({ ok: false, error: 'Ce pseudo est déjà pris dans le salon.' });
+
+    room.players.set(socket.id, {
+      id: socket.id,
+      name: cleanName,
+      score: 0,
+      correctCount: 0,
+      streak: 0,
+      usedJokers: [],
+      jokers: freshJokers()
+    });
+    socket.join(clean);
+    socket.data.roomCode = clean;
+    io.to(clean).emit('room:update', publicRoom(room));
+    cb?.({ ok: true, code: clean });
+  });
+
+  socket.on('game:start', () => {
+    const room = rooms.get(socket.data.roomCode);
+    if (!room || room.hostId !== socket.id || room.players.size < 2) return;
+    room.qIndex = 0;
+    startQuestion(room);
+  });
+
+  // Réservé exclusivement à l'animateur : les joueurs ne peuvent jamais passer de question.
+  socket.on('host:next', () => {
+    const room = rooms.get(socket.data.roomCode);
+    if (!room || room.hostId !== socket.id) return;
+    clearTimers(room);
+    if (room.status === 'playing') {
+      revealQuestion(room);
+      return;
+    }
+    room.qIndex += 1;
+    if (room.qIndex >= room.questions.length) {
+      room.status = 'finished';
+      io.to(room.code).emit('room:update', publicRoom(room));
+    } else {
+      startQuestion(room);
+    }
+  });
+
+  socket.on('host:checkpoint', () => {
+    const room = rooms.get(socket.data.roomCode);
+    if (!room || room.hostId !== socket.id) return;
+    clearTimers(room);
+    room.status = 'checkpoint';
+    io.to(room.code).emit('room:update', publicRoom(room));
+  });
+
+  socket.on('host:resume', () => {
+    const room = rooms.get(socket.data.roomCode);
+    if (!room || room.hostId !== socket.id || room.status !== 'checkpoint') return;
+    startQuestion(room);
+  });
+
+  socket.on('host:finish', () => {
+    const room = rooms.get(socket.data.roomCode);
+    if (!room || room.hostId !== socket.id) return;
+    clearTimers(room);
+    room.status = 'finished';
+    io.to(room.code).emit('room:update', publicRoom(room));
+  });
+
+  // Enregistrer une réponse n'avance JAMAIS la question : seul l'animateur passe à la suite.
+  socket.on('answer:submit', ({ choice }) => {
+    const room = rooms.get(socket.data.roomCode);
+    if (!room || room.status !== 'playing' || room.answers.has(socket.id)) return;
+    room.answers.set(socket.id, { choice, at: Date.now(), endsAt: room.endsAt });
+    io.to(room.code).emit('room:update', publicRoom(room));
+  });
+
+  socket.on('joker:use', ({ joker }) => {
+    const room = rooms.get(socket.data.roomCode);
+    if (!room || room.status !== 'playing') return;
+    const player = room.players.get(socket.id);
+    if (!player || !player.jokers[joker]) return;
+    player.jokers[joker] = false;
+    player.usedJokers.push(joker);
+
+    const q = room.questions[room.qIndex];
+    if (joker === 'fifty') {
+      const wrong = [0, 1, 2, 3].filter((i) => i !== q.correct).slice(0, 2);
+      socket.emit('joker:effect', { joker: 'fifty', remove: wrong });
+      pushJokerFeed(room, player.name, joker, '2 choix retirés');
+    } else if (joker === 'time') {
+      room.endsAt += 15000;
+      clearTimers(room);
+      room.qTimer = setTimeout(() => revealQuestion(room), Math.max(0, room.endsAt - Date.now()));
+      io.to(room.code).emit('joker:message', `${player.name} ajoute +15s !`);
+      pushJokerFeed(room, player.name, joker, '+15 s');
+    } else if (joker === 'double') {
+      room.pendingDouble.add(socket.id);
+      socket.emit('joker:message', 'Points ×2 activés pour cette question.');
+      pushJokerFeed(room, player.name, joker, 'question en cours');
+    } else if (joker === 'hint') {
+      socket.emit('joker:effect', { joker: 'hint', text: q.hint });
+      socket.emit('joker:message', `Indice : ${q.hint}`);
+      pushJokerFeed(room, player.name, joker, 'indice révélé');
+    } else if (joker === 'shield') {
+      room.pendingShield.add(socket.id);
+      socket.emit('joker:message', 'Bouclier activé.');
+      pushJokerFeed(room, player.name, joker, 'protection active');
+    }
+    io.to(room.code).emit('room:update', publicRoom(room));
+  });
+
+  socket.on('disconnect', () => {
+    const code = socket.data.roomCode;
+    const room = rooms.get(code);
+    if (!room) return;
+    room.players.delete(socket.id);
+    if (room.players.size === 0) {
+      clearTimers(room);
+      rooms.delete(code);
+      return;
+    }
+    if (room.hostId === socket.id) {
+      room.hostId = room.players.keys().next().value;
+    }
+    io.to(code).emit('room:update', publicRoom(room));
+  });
+});
+
+server.listen(PORT, () => {
+  console.log(`Serveur lancé sur le port ${PORT}`);
+});
