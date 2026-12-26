@@ -1,61 +1,151 @@
-function revealQuestion(room) {
-  if (room.status !== 'playing') return;
-  clearTimers(room);
-  const q = room.questions[room.qIndex];
-  const basePoints = q.level === 3 ? 2 : 1;
-  const rows = [];
+const express = require('express');
+const http = require('http');
+const { Server } = require('socket.io');
 
-  // En Manche 5 (roundIndex === 4), on identifie la bonne réponse la plus rapide
-  let fastestWinnerId = null;
-  if (q.roundIndex === 4) {
-    let bestTime = Infinity;
-    for (const p of room.players.values()) {
-      const ans = room.answers.get(p.id);
-      if (ans && ans.choice === q.correct && ans.at < bestTime) {
-        bestTime = ans.at;
-        fastestWinnerId = p.id;
-      }
-    }
-  }
+const app = express();
+const server = http.createServer(app);
+const io = new Server(server, {
+  cors: { origin: '*', methods: ['GET', 'POST'] }
+});
 
-  for (const p of room.players.values()) {
-    const ans = room.answers.get(p.id);
-    const correct = ans && ans.choice === q.correct;
-    let points = 0;
+const PORT = process.env.PORT || 3000;
+app.use(express.static(__dirname));
 
-    if (correct) {
-      p.correctCount += 1;
-      p.streak += 1;
-      points = basePoints;
+const ROUNDS = [
+  'Manche 1 · Camembert Ouverture',
+  'Manche 2 · Parcours Croisé',
+  'Manche 3 · Accélération',
+  'Manche 4 · Dernière Ligne Droite',
+  'Manche 5 · Grande Finale (×2 rapide)'
+];
 
-      // Multiplicateur ×2 uniquement pour le plus rapide de la Manche 5
-      if (q.roundIndex === 4 && p.id === fastestWinnerId) {
-        points *= 2;
-      }
-      // Cumulable avec le joker ×2
-      if (room.pendingDouble.has(p.id)) {
-        points *= 2;
-      }
-      p.score += points;
-    } else {
-      p.streak = 0;
-      if (ans && room.pendingShield.has(p.id)) {
-        io.to(p.id).emit('joker:message', 'Bouclier activé : aucun point perdu.');
-      }
-    }
+const QUESTIONS = [
+  // GÉOGRAPHIE (9)
+  { cat: 'Géographie', level: 2,
+    q: 'Quel pays possède le plus grand nombre de lacs naturels au monde ?',
+    a: ['Finlande', 'Canada', 'Russie', 'États-Unis'], correct: 1,
+    hint: 'Il abrite plus de la moitié des lacs naturels de la planète.',
+    why: 'Le Canada compte plus de deux millions de lacs, loin devant la Finlande (souvent surnommée le pays des mille lacs).' },
+  { cat: 'Géographie', level: 3,
+    q: 'Quelle ville est la capitale la plus méridionale d’un État souverain ?',
+    a: ['Ushuaïa', 'Wellington', 'Canberra', 'Montevideo'], correct: 1,
+    hint: 'Ushuaïa n’est pas une capitale nationale.',
+    why: 'Wellington (Nouvelle-Zélande, ~41°17′ S) est la capitale nationale située le plus au sud.' },
+  { cat: 'Géographie', level: 2,
+    q: 'Quel fleuve arrose la ville de Bagdad ?',
+    a: ['L’Euphrate', 'Le Tigre', 'Le Nil', 'Le Shatt al-Arab'], correct: 1,
+    hint: 'L’un des deux grands fleuves de la Mésopotamie.',
+    why: 'Bagdad s’est développée sur les rives du Tigre.' },
+  { cat: 'Géographie', level: 3,
+    q: 'Quel désert occupe la majeure partie de la péninsule arabique ?',
+    a: ['Le désert du Néguev', 'Le Rub al-Khali', 'Le Dasht-e Lut', 'Le Karakoum'], correct: 1,
+    hint: 'Son nom arabe signifie « le Quart vide ».',
+    why: 'Le Rub al-Khali est l’une des plus vastes mers de sable continues au monde.' },
+  { cat: 'Géographie', level: 2,
+    q: 'Quel pays européen est traversé par le cercle polaire arctique et ne possède pas d’accès à la mer ?',
+    a: ['Islande', 'Aucun (tous les pays arctiques ont un littoral)', 'Suisse', 'Biélorussie'], correct: 1,
+    hint: 'Vérifiez la carte des États touchés par le 66°33′ N.',
+    why: 'Les États traversés par le cercle polaire arctique (Canada, Danemark/Groenland, États-Unis, Finlande, Islande, Norvège, Russie, Suède) ont tous un littoral.' },
+  { cat: 'Géographie', level: 3,
+    q: 'Quel est le point culminant de l’Amérique du Nord ?',
+    a: ['Mont Logan', 'Denali', 'Mont Rainier', 'Pic d’Orizaba'], correct: 1,
+    hint: 'Situé en Alaska, anciennement mont McKinley.',
+    why: 'Le Denali culmine à environ 6 190 mètres.' },
+  { cat: 'Géographie', level: 2,
+    q: 'Quelle mer borde le littoral nord de la Turquie ?',
+    a: ['La mer Égée', 'La mer Noire', 'La mer de Marmara', 'La mer Ionienne'], correct: 1,
+    hint: 'Reliée au Bosphore.',
+    why: 'La mer Noire borde toute la côte septentrionale de la Turquie.' },
+  { cat: 'Géographie', level: 3,
+    q: 'Quel archipel volcanique appartient à l’Équateur dans l’océan Pacifique ?',
+    a: ['Les Açores', 'Les Galápagos', 'Madère', 'Les Canaries'], correct: 1,
+    hint: 'Célèbre pour l’observation de Darwin.',
+    why: 'L’archipel des Galápagos est rattaché à l’Équateur.' },
+  { cat: 'Géographie', level: 3,
+    q: 'Quel lac alimente le Nil Blanc en Afrique de l’Est ?',
+    a: ['Lac Turkana', 'Lac Victoria', 'Lac Malawi', 'Lac Kivu'], correct: 1,
+    hint: 'Le plus grand lac d’Afrique en superficie.',
+    why: 'Le lac Victoria constitue l’un des principaux réservoirs alimentant le Nil Blanc.' },
 
-    rows.push({
-      id: p.id,
-      name: p.name,
-      correct,
-      points,
-      score: p.score,
-      correctCount: p.correctCount,
-      fastest: q.roundIndex === 4 && p.id === fastestWinnerId
-    });
-  }
+  // HISTOIRE (8)
+  { cat: 'Histoire', level: 2,
+    q: 'Quel peuple a fondé l’Empire inca dans les Andes ?',
+    a: ['Les Mayas', 'Les Quechuas', 'Les Aztèques', 'Les Toltèques'], correct: 1,
+    hint: 'Centré autour de Cuzco au Pérou.',
+    why: 'L’Empire inca (Tawantinsuyu) était dominé par des populations de langue quechua.' },
+  { cat: 'Histoire', level: 3,
+    q: 'En quelle année a eu lieu la bataille de Marignan ?',
+    a: ['1492', '1515', '1539', '1559'], correct: 1,
+    hint: 'Sous le règne de François Ier.',
+    why: 'La victoire de François Ier à Marignan a eu lieu en septembre 1515.' },
+  { cat: 'Histoire', level: 2,
+    q: 'Quel explorateur vénitien a raconté ses voyages à la cour de Kubilai Khan ?',
+    a: ['Amerigo Vespucci', 'Marco Polo', 'Giovanni da Verrazzano', 'Jean Cabot'], correct: 1,
+    hint: 'Le Livre des merveilles.',
+    why: 'Marco Polo a séjourné en Asie centrale et en Chine à la fin du XIIIe siècle.' },
+  { cat: 'Histoire', level: 3,
+    q: 'Quel édit a accordé une liberté de culte relative aux protestants en France en 1598 ?',
+    a: ['L’édit de Fontainebleau', 'L’édit de Nantes', 'L’édit de Saint-Germain', 'L’édit d’Amboise'], correct: 1,
+    hint: 'Promulgué par Henri IV.',
+    why: 'L’édit de Nantes a mis fin provisoirement aux guerres de Religion en France.' },
+  { cat: 'Histoire', level: 2,
+    q: 'Quelle civilisation précolombienne a bâti la cité de Tenochtitlan ?',
+    a: ['Les Incas', 'Les Aztèques', 'Les Olmèques', 'Les Zapotèques'], correct: 1,
+    hint: 'Sur l’emplacement de l’actuelle Mexico.',
+    why: 'Tenochtitlan était la capitale de l’Empire aztèque.' },
+  { cat: 'Histoire', level: 3,
+    q: 'Qui fut le premier empereur de Chine à unifier le pays au IIIe siècle av. J.-C. ?',
+    a: ['Han Wudi', 'Qin Shi Huang', 'Kubilaï Khan', 'Tang Taizong'], correct: 1,
+    hint: 'Associé à l’armée de terre cuite de Xi’an.',
+    why: 'Qin Shi Huang a unifié la Chine en 221 av. J.-C.' },
+  { cat: 'Histoire', level: 3,
+    q: 'Quel traité de 1648 a mis fin à la guerre de Trente Ans ?',
+    a: ['Traité d’Utrecht', 'Traités de Westphalie', 'Paix d’Augsbourg', 'Traité de Nimègue'], correct: 1,
+    hint: 'Signé à Münster et Osnabrück.',
+    why: 'Les traités de Westphalie ont redessiné l’équilibre européen.' },
+  { cat: 'Histoire', level: 2,
+    q: 'Quel pays a aboli l’apartheid sous l’impulsion de négociations menées au début des années 1990 ?',
+    a: ['Namibie', 'Afrique du Sud', 'Zimbabwe', 'Botswana'], correct: 1,
+    hint: 'Nelson Mandela est devenu président en 1994.',
+    why: 'La transition sud-africaine a mis fin au régime d’apartheid.' },
 
-  room.status = 'reveal';
-  room.result = { correct: q.correct, why: q.why, rows };
-  io.to(room.code).emit('room:update', publicRoom(room));
-}
+  // ARTS & LITTÉRATURE (8)
+  { cat: 'Arts & Littérature', level: 2,
+    q: 'Qui a sculpté le David en marbre conservé à Florence ?',
+    a: ['Donatello', 'Michel-Ange', 'Bernin', 'Verrocchio'], correct: 1,
+    hint: 'Un chef-d’œuvre de la Haute Renaissance.',
+    why: 'Michel-Ange a achevé ce David en 1504.' },
+  { cat: 'Arts & Littérature', level: 3,
+    q: 'Quel roman de Miguel de Cervantes met en scène l’hidalgo de La Manche ?',
+    a: ['La Celestina', 'Don Quichotte', 'Lazarillo de Tormes', 'Fuenteovejuna'], correct: 1,
+    hint: 'Publié en deux parties en 1605 et 1615.',
+    why: 'Don Quichotte est l’une des œuvres fondatrices du roman moderne.' },
+  { cat: 'Arts & Littérature', level: 2,
+    q: 'Quel peintre espagnol a réalisé Guernica en 1937 ?',
+    a: ['Salvador Dalí', 'Pablo Picasso', 'Joan Miró', 'Francisco Goya'], correct: 1,
+    hint: 'Une toile monumentale en noir, gris et blanc.',
+    why: 'Picasso a peint Guernica en réaction au bombardement de la ville basque.' },
+  { cat: 'Arts & Littérature', level: 3,
+    q: 'Quel dramaturge grec a écrit Œdipe roi ?',
+    a: ['Eschyle', 'Sophocle', 'Euripide', 'Aristophane'], correct: 1,
+    hint: 'Le deuxième des trois grands tragiques athéniens.',
+    why: 'Sophocle est l’auteur de la trilogie thébaine incluant Œdipe roi.' },
+  { cat: 'Arts & Littérature', level: 2,
+    q: 'Quel écrivain japonais a publié La Métamorphose ? Non, qui a écrit Kafka sur le rivage ?',
+    a: ['Kenzaburō Ōe', 'Haruki Murakami', 'Yasunari Kawabata', 'Yukio Mishima'], correct: 1,
+    hint: 'Romancier contemporain très traduit.',
+    why: 'Haruki Murakami a publié Kafka sur le rivage en 2002.' },
+  { cat: 'Arts & Littérature', level: 3,
+    q: 'Quel courant architectural est illustré par la Villa Savoye de Le Corbusier ?',
+    a: ['Art nouveau', 'Modernisme / Mouvement moderne', 'Art déco', 'Brutalisme'], correct: 1,
+    hint: 'Pilotis, toit-terrasse et fenêtre en bandeau.',
+    why: 'La Villa Savoye incarne les cinq points de l’architecture moderne.' },
+  { cat: 'Arts & Littérature', level: 3,
+    q: 'Quelle poétesse américaine a écrit « Because I could not stop for Death » ?',
+    a: ['Sylvia Plath', 'Emily Dickinson', 'Elizabeth Bishop', 'Maya Angelou'], correct: 1,
+    hint: 'Poétesse du XIXe siècle à Amherst.',
+    why: 'Emily Dickinson a laissé une œuvre majeure publiée en grande partie à titre posthume.' },
+  { cat: 'Arts & Littérature', level: 2,
+    q: 'Quel compositeur allemand a écrit le Requiem en ré mineur, inachevé à sa mort ?',
+    a: ['Ludwig van Beethoven', 'Wolfgang Amadeus Mozart', 'Johann Sebastian Bach', 'Johannes Brahms'], correct: 1,
+    hint: 'Com
