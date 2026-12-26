@@ -17,7 +17,7 @@
     <input id="roomcode" inputmode="numeric" maxlength="6" placeholder="Code à 6 chiffres">
     <button id="join" class="secondary">Rejoindre le salon</button>
   </div>
-  <p class="tiny">2 à 6 joueurs · 5 manches · Actualité 2026 · Contrôle animateur</p>
+  <p class="tiny">2 à 6 joueurs · 5 manches · 50 questions (Moyen / Difficile) · Contrôle animateur</p>
 </section>
 
 <section id="lobby" class="panel hidden">
@@ -28,12 +28,13 @@
   <div id="players" class="players"></div>
   <p id="lobbyHint" class="muted"></p>
   <div id="hostJokerBrief" class="panel hidden" style="margin-top:12px;text-align:left;">
-    <div class="eyebrow">BRIEF ANIMATEUR · JOKERS</div>
+    <div class="eyebrow">BRIEF ANIMATEUR · JOKERS &amp; BARÈME</div>
     <ul class="tiny" style="margin:8px 0 0 18px;line-height:1.5;">
+      <li><b>Points</b> : Moyen = 150 pts de base · Difficile = 250 pts de base (×2 en Manche 5).</li>
       <li><b>50/50</b> : élimine 2 mauvaises réponses sur la question en cours.</li>
       <li><b>+15s</b> : ajoute 15 secondes au chrono du salon.</li>
-      <li><b>×2</b> : double les points gagnés si la réponse est juste (cumulable en finale ×2).</li>
-      <li><b>Vol</b> : vole jusqu'à 100 points à un adversaire ciblé.</li>
+      <li><b>×2</b> : double les points gagnés si la réponse est juste.</li>
+      <li><b>Indice</b> : révèle une piste ciblée sur la question en cours.</li>
       <li><b>Bouclier</b> : protège en cas de mauvaise réponse (aucun point perdu).</li>
     </ul>
   </div>
@@ -41,7 +42,7 @@
 </section>
 
 <section id="game" class="hidden">
-  <div class="gamebar"><span id="round">MANCHE 1 · QUESTION 1/10</span><span id="clock">20</span></div>
+  <div class="gamebar"><span id="round">MANCHE 1 · QUESTION 1/50</span><span id="clock">20</span></div>
   <div class="meter"><div id="meterFill"></div></div>
   <div class="panel question">
     <div class="eyebrow" id="roundTitle">MANCHE 1</div>
@@ -54,11 +55,11 @@
       <button data-joker="fifty">½ <small>50/50</small></button>
       <button data-joker="time">＋15s <small>Temps</small></button>
       <button data-joker="double">×2 <small>Points</small></button>
-      <button data-joker="steal">↗ <small>Vol</small></button>
+      <button data-joker="hint">💡 <small>Indice</small></button>
       <button data-joker="shield">⬡ <small>Bouclier</small></button>
     </div>
     <div id="jokerNote" class="muted tiny"></div>
-    <div id="jokerLegend" class="muted tiny"><b>50/50</b> : retire 2 choix · <b>+15s</b> : +15 s · <b>×2</b> : points doublés · <b>Vol</b> : jusqu'à 100 pts · <b>Bouclier</b> : protège l'erreur</div>
+    <div id="jokerLegend" class="muted tiny"><b>50/50</b> : retire 2 choix · <b>+15s</b> : +15 s · <b>×2</b> : points doublés · <b>Indice</b> : piste utile · <b>Bouclier</b> : protège l'erreur</div>
   </div>
 
   <div id="hostControls" class="panel hidden">
@@ -92,7 +93,7 @@
 </section>
 
 <section id="reveal" class="panel hidden">
-  <div class="eyebrow">RÉPONSE ET CLASSEMENT</div>
+  <div class="eyebrow">RÉPONSE ET EXPLICATION</div>
   <h2 id="revealTitle">Bonne réponse</h2>
   <p id="explanation"></p>
   <div id="roundScores"></div>
