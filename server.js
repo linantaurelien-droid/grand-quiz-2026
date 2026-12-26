@@ -533,6 +533,10 @@ io.on('connection', (socket) => {
     if (!room || room.status !== 'playing' || room.answers.has(socket.id)) return;
     room.answers.set(socket.id, { choice, at: Date.now(), endsAt: room.endsAt });
     io.to(room.code).emit('room:update', publicRoom(room));
+
+    if (room.answers.size >= room.players.size) {
+      revealQuestion(room);
+    }
   });
 
   socket.on('joker:use', ({ joker }) => {
