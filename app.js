@@ -7,7 +7,7 @@ const JOKER_LABEL = {
   fifty: "50/50",
   time: "+15s",
   double: "×2",
-  steal: "Vol",
+  hint: "Indice",
   shield: "Bouclier"
 };
 
@@ -133,10 +133,11 @@ function renderQuestion() {
     $("jokerNote").textContent = "";
     $("answers").innerHTML = "";
   }
-  $("round").textContent = `MANCHE ${q.roundIndex + 1}/5 · QUESTION ${q.roundQuestion}/${room.totalQuestions}`;
+  const basePts = q.level === 3 ? 250 : 150;
+  $("round").textContent = `MANCHE ${q.roundIndex + 1}/5 · QUESTION ${q.roundQuestion}/10 (total ${q.number}/${room.totalQuestions})`;
   $("roundTitle").textContent = q.roundTitle + (q.roundIndex === 4 ? " · FINALE ×2" : "");
   $("category").textContent = q.cat.toUpperCase();
-  $("level").textContent = ["", "FACILE", "MOYEN", "DIFFICILE"][q.level] || "";
+  $("level").textContent = `${["", "FACILE", "MOYEN", "DIFFICILE"][q.level] || ""} · ${basePts} PTS`;
   $("question").textContent = q.q;
 
   if (!$("answers").children.length) {
@@ -179,16 +180,7 @@ function renderQuestion() {
 document.querySelectorAll("[data-joker]").forEach((b) => {
   b.onclick = () => {
     const joker = b.dataset.joker;
-    if (joker === "steal") {
-      const targets = room.players.filter((p) => p.id !== socket.id);
-      if (!targets.length) return toast("Aucun adversaire à cibler.");
-      const name = prompt("Nom du joueur à cibler : " + targets.map((p) => p.name).join(", "));
-      const target = targets.find((p) => p.name.toLowerCase() === String(name || "").toLowerCase());
-      if (!target) return toast("Joueur introuvable.");
-      socket.emit("joker:use", { joker, targetId: target.id });
-    } else {
-      socket.emit("joker:use", { joker });
-    }
+    socket.emit("joker:use", { joker });
     b.classList.add("used");
     b.disabled = true;
   };
@@ -201,6 +193,8 @@ socket.on("joker:effect", (e) => {
       b.classList.toggle("removed", removed.includes(+b.dataset.choice));
     });
     $("jokerNote").textContent = "Deux mauvaises réponses ont été éliminées.";
+  } else if (e.joker === "hint") {
+    $("jokerNote").textContent = "Indice : " + e.text;
   }
 });
 socket.on("joker:message", toast);
