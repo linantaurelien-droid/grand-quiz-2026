@@ -1,7 +1,14 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#11142b"><title>Le Grand Quiz Santé 2026</title><link rel="stylesheet" href="/style.css"></head>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#070a1c"><title>Le Grand Quiz Santé 2026</title><link rel="stylesheet" href="/style.css"></head>
 <body><main class="shell">
-<header><div class="brand">✦ LE GRAND QUIZ <b>SANTÉ</b></div><div class="tag">ÉDITION 100 % SANTÉ</div></header>
+<header>
+  <div class="brand">✦ LE GRAND QUIZ <b>SANTÉ</b></div>
+  <div class="header-actions">
+    <button id="soundToggle" class="secondary tiny" type="button">🔇 Son OFF</button>
+    <button id="tvToggle" class="secondary tiny hidden" type="button">📺 Mode TV</button>
+    <div class="tag">PLATEAU TV · 100 % SANTÉ</div>
+  </div>
+</header>
 
 <section id="home" class="panel hero">
   <div class="eyebrow">LE PLATEAU EST À VOUS</div>
@@ -42,10 +49,13 @@
 </section>
 
 <section id="game" class="hidden">
+  <div id="roundSteps" class="round-steps" aria-hidden="true">
+    <div class="round-step"></div><div class="round-step"></div><div class="round-step"></div><div class="round-step"></div><div class="round-step"></div>
+  </div>
   <div class="gamebar"><span id="round">MANCHE 1 · QUESTION 1/50</span><span id="clock">20</span></div>
   <div class="meter"><div id="meterFill"></div></div>
   <div class="panel question">
-    <div class="eyebrow" id="roundTitle">MANCHE 1</div>
+    <div id="lowerThird" class="lower-third"><b id="roundTitle">MANCHE 1</b><span class="muted tiny" id="roundRule"></span></div>
     <div class="eyebrow" id="category">SANTÉ</div>
     <div class="level" id="level">MOYEN · 1 PT</div>
     <h2 id="question">Question</h2>
