@@ -1,6 +1,7 @@
 const socket = io();
 const $ = (id) => document.getElementById(id);
-let room = null, answered = false, removed = [], ticker = null, shownQuestion = null;
+let room = null, answered = false, removed = [], ticker = null, shownQuestion = null, lastTickSec = null;
+let soundEnabled = false, audioCtx = null, tvMode = false;
 const sections = ["home", "lobby", "game", "checkpoint", "reveal", "finished"];
 
 const JOKER_LABEL = {
@@ -9,6 +10,35 @@ const JOKER_LABEL = {
   double: "×2",
   hint: "Indice",
   shield: "Bouclier"
+};
+
+function beep(freq = 660, duration = 0.09, type = "sine", gainVal = 0.08) {
+  if (!soundEnabled) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.value = gainVal;
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  } catch (_) {}
+}
+
+$("soundToggle").onclick = () => {
+  soundEnabled = !soundEnabled;
+  $("soundToggle").textContent = soundEnabled ? "🔊 Son ON" : "🔇 Son OFF";
+  if (soundEnabled) beep(880, 0.08, "triangle", 0.07);
+};
+
+$("tvToggle").onclick = () => {
+  tvMode = !tvMode;
+  document.body.classList.toggle("tv-mode", tvMode);
+  $("tvToggle").textContent = tvMode ? "📱 Vue Joueur" : "📺 Mode TV";
 };
 
 function show(id) {
@@ -60,7 +90,15 @@ $("hostResume").onclick = () => socket.emit("host:resume");
 $("hostFinish").onclick = () => socket.emit("host:finish");
 
 socket.on("room:update", (r) => {
+  const prevStatus = room?.status;
   room = r;
+  if (prevStatus !== "reveal" && r.status === "reveal") {
+    beep(987.77, 0.14, "triangle", 0.08);
+  } else if (prevStatus !== "finished" && r.status === "finished") {
+    beep(523.25, 0.12, "triangle", 0.08);
+    setTimeout(() => beep(659.25, 0.12, "triangle", 0.08), 120);
+    setTimeout(() => beep(783.99, 0.22, "triangle", 0.09), 240);
+  }
   renderRoom();
 });
 
@@ -68,9 +106,19 @@ function isHost() {
   return !!(room && socket.id === room.hostId);
 }
 
+function renderRoundSteps(activeIdx) {
+  const steps = $("roundSteps")?.children;
+  if (!steps) return;
+  Array.from(steps).forEach((el, i) => {
+    el.classList.toggle("done", i < activeIdx);
+    el.classList.toggle("active", i === activeIdx);
+  });
+}
+
 function renderRoom() {
   if (!room) return;
   const host = isHost();
+  $("tvToggle")?.classList.toggle("hidden", !host);
 
   if (room.status === "lobby") {
     show("lobby");
@@ -87,6 +135,7 @@ function renderRoom() {
   } else if (room.status === "playing") {
     show("game");
     $("hostControls").classList.toggle("hidden", !host);
+    renderRoundSteps(room.roundIndex);
     renderQuestion();
     renderScores();
     renderJokerFeed();
@@ -128,14 +177,17 @@ function renderQuestion() {
   const q = room.question;
   if (shownQuestion !== q.number) {
     shownQuestion = q.number;
+    lastTickSec = null;
     answered = room.answeredBy.includes(socket.id);
     removed = [];
     $("jokerNote").textContent = "";
     $("answers").innerHTML = "";
+    beep(587.33, 0.08, "sine", 0.06);
   }
   const basePts = q.level === 3 ? 2 : 1;
   $("round").textContent = `MANCHE ${q.roundIndex + 1}/5 · QUESTION ${q.roundQuestion}/10 (total ${q.number}/${room.totalQuestions})`;
-  $("roundTitle").textContent = q.roundTitle + (q.roundIndex === 4 ? " · ×2 AU PLUS RAPIDE" : "");
+  $("roundTitle").textContent = q.roundTitle;
+  $("roundRule").textContent = q.roundIndex === 4 ? "FINALE · ×2 AU PLUS RAPIDE" : "BARÈME STANDARD";
   $("category").textContent = q.cat.toUpperCase();
   $("level").textContent = `${["", "FACILE", "MOYEN", "DIFFICILE"][q.level] || ""} · ${basePts} PT${basePts > 1 ? "S" : ""}`;
   $("question").textContent = q.q;
@@ -149,6 +201,7 @@ function renderQuestion() {
         if (answered || removed.includes(+b.dataset.choice)) return;
         answered = true;
         b.classList.add("selected");
+        beep(740, 0.06, "sine", 0.06);
         socket.emit("answer:submit", { choice: +b.dataset.choice });
         document.querySelectorAll(".answer").forEach((x) => (x.disabled = true));
       };
@@ -171,7 +224,13 @@ function renderQuestion() {
     const left = Math.max(0, Math.ceil((q.endsAt - Date.now()) / 1000));
     $("clock").textContent = left;
     $("meterFill").style.width = (left / 20) * 100 + "%";
-    $("clock").style.color = left <= 5 ? "#ff8585" : "";
+    const urgent = left > 0 && left <= 5;
+    $("clock").classList.toggle("urgent", urgent);
+    $("clock").style.color = urgent ? "#ff8585" : "";
+    if (urgent && left !== lastTickSec) {
+      lastTickSec = left;
+      beep(1046.5, 0.04, "square", 0.03);
+    }
   };
   updateClock();
   ticker = setInterval(updateClock, 200);
@@ -180,6 +239,7 @@ function renderQuestion() {
 document.querySelectorAll("[data-joker]").forEach((b) => {
   b.onclick = () => {
     const joker = b.dataset.joker;
+    beep(880, 0.08, "triangle", 0.07);
     socket.emit("joker:use", { joker });
     b.classList.add("used");
     b.disabled = true;
