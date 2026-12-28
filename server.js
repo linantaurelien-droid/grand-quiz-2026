@@ -12,276 +12,93 @@ const PORT = process.env.PORT || 3000;
 app.use(express.static(__dirname));
 
 const ROUNDS = [
-  'Manche 1 · Animaux & Absurdités',
-  'Manche 2 · Inventions & Histoire perchée',
-  'Manche 3 · Pièges du cerveau & Sciences',
-  'Manche 4 · Langage & Coïncidences',
-  'Manche 5 · Finale Déjantée (×2 rapide)'
+  'Manche 1 · Traditions & Coutumes (Filet Anti-Boulette)',
+  'Manche 2 · Gastronomie & Table (Bluff de Table)',
+  'Manche 3 · Pop Culture, TV & Cinéma (Réponse Libre)',
+  'Manche 4 · Anecdotes & Records (Vol de Vedette)',
+  'Manche 5 · Spéciale 31 Décembre (×2 rapide)'
 ];
 
 const QUESTIONS = [
-  // Manche 1 · Animaux & Absurdités
-  { cat: 'Animaux', level: 2,
-    q: 'Quelle est la particularité la plus célèbre des crottes du wombat ?',
-    a: ['Elles brillent dans le noir', 'Elles sont cubiques', 'Elles sentent la lavande', 'Elles rebondissent'], correct: 1,
-    hint: 'Un fan de Tetris apprécierait.',
-    why: 'Leur forme cubique évite qu’elles ne roulent et aide au marquage du territoire.' },
-  { cat: 'Animaux', level: 3,
-    q: 'Quel animal a des empreintes si proches des nôtres qu’elles ont déjà faussé des analyses ?',
-    a: ['Le raton laveur', 'Le koala', 'La loutre', 'Le pigeon'], correct: 1,
-    hint: 'Il vit dans les eucalyptus.',
-    why: 'Les empreintes du koala ressemblent fortement aux empreintes humaines, même de près.' },
-  { cat: 'Animaux', level: 2,
-    q: 'Pourquoi les flamants roses tiennent-ils souvent sur une patte ?',
-    a: ['Défi d’équilibre', 'Limiter la perte de chaleur', 'L’autre est en RTT', 'Capter le Wi-Fi'], correct: 1,
-    hint: 'Question de thermostat.',
-    why: 'Replier une patte réduit les déperditions thermiques.' },
-  { cat: 'Animaux', level: 2,
-    q: 'Quel oiseau est réputé pour reconnaître des visages humains ?',
-    a: ['Le dindon', 'Le corbeau / la corneille', 'L’autruche', 'Le paon'], correct: 1,
-    hint: 'Famille des corvidés.',
-    why: 'Ils mémorisent les humains qui les nourrissent ou les dérangent.' },
-  { cat: 'Animaux', level: 2,
-    q: 'Quel mammifère marin peut dormir en gardant un œil ouvert ?',
-    a: ['Le panda', 'Le dauphin', 'Le hérisson', 'Le koala'], correct: 1,
-    hint: 'Sommeil hémisphérique.',
-    why: 'Un hémisphère cérébral veille pendant que l’autre se repose.' },
-  { cat: 'Animaux', level: 3,
-    q: 'Que font les loutres de mer pour ne pas dériver pendant leur sieste ?',
-    a: ['Elles s’ancrent au fond', 'Elles se tiennent la patte ou s’enroulent dans des algues', 'Elles dorment sur le ventre', 'Elles nagent à reculons'], correct: 1,
-    hint: 'Duo de choc ou ceinture végétale.',
-    why: 'Cela les maintient groupées dans le courant.' },
-  { cat: 'Animaux', level: 2,
-    q: 'Quel animal marin possède trois cœurs et du sang bleu ?',
-    a: ['Le requin', 'La pieuvre', 'La méduse', 'L’hippocampe'], correct: 1,
-    hint: 'Huit bras.',
-    why: 'Son sang utilise l’hémocyanine (à base de cuivre) au lieu du fer.' },
-  { cat: 'Animaux', level: 3,
-    q: 'À quoi correspond vraiment le « rire » de la hyène ?',
-    a: ['Une moquerie', 'Un signal social lié au stress ou à l’excitation', 'Un appel d’accouplement', 'Une imitation'], correct: 1,
-    hint: 'Pas une blague.',
-    why: 'Les vocalisations renseignent sur le statut et la tension du groupe.' },
-  { cat: 'Animaux', level: 2,
-    q: 'Quel mammifère pond des œufs ?',
-    a: ['La chauve-souris', 'L’ornithorynque', 'Le castor', 'Le kangourou'], correct: 1,
-    hint: 'Bec de canard.',
-    why: 'C’est l’un des rares mammifères monotrèmes encore vivants.' },
-  { cat: 'Animaux', level: 3,
-    q: 'Pourquoi les chats ronronnent-ils parfois chez le vétérinaire ?',
-    a: ['Pour se moquer', 'Mécanisme d’apaisement / auto-régulation', 'Réflexe digestif', 'Pour faire vibrer la table'], correct: 1,
-    hint: 'Pas uniquement lié au plaisir.',
-    why: 'Le ronronnement accompagne aussi la douleur, le stress ou la récupération.' },
+  // Manche 1 · Traditions & Coutumes (QCM)
+  { cat: 'Traditions', level: 2, q: 'Dans quel pays mange-t-on 12 grains de raisin aux 12 coups de minuit ?', a: ['Espagne', 'Portugal', 'Grèce', 'Italie'], correct: 0, hint: 'Les campanadas.', why: 'Les 12 grains symbolisent 12 mois de chance.' },
+  { cat: 'Traditions', level: 2, q: 'Quelle tradition du Nouvel An consiste à casser de vieilles assiettes contre la porte des amis ?', a: ['Suède', 'Danemark', 'Norvège', 'Finlande'], correct: 1, hint: 'Copenhague.', why: 'Plus il y a de tessons devant la porte, plus on a d’amis.' },
+  { cat: 'Traditions', level: 3, q: 'En Écosse, comment appelle-t-on le premier invité porte-bonheur après minuit ?', a: ['Hogmanay', 'First-foot', 'Ceilidh', 'Kiltman'], correct: 1, hint: 'Premier pied sur le seuil.', why: 'Le first-footing apporte traditionnellement un présent symbolique.' },
+  { cat: 'Traditions', level: 2, q: 'Quelle couleur de sous-vêtements est très souvent associée à la chance au 31 décembre ?', a: ['Rouge ou jaune', 'Gris anthracite', 'Beige', 'Kaki'], correct: 0, hint: 'Voyant et festif.', why: 'Le rouge évoque l’amour/passion, le jaune/or la prospérité.' },
+  { cat: 'Traditions', level: 3, q: 'Au Japon, combien de coups frappe-t-on sur les cloches des temples au passage de l’an ?', a: ['12', '60', '108', '365'], correct: 2, hint: 'D Désirs mondains du bouddhisme.', why: 'Les 108 coups purifient l’esprit avant la nouvelle année.' },
+  { cat: 'Traditions', level: 2, q: 'Dans certaines traditions, que jette-t-on parfois par la fenêtre à minuit ?', a: ['Des confettis uniquement', 'De vieilles objets/vaisselle pour tourner la page', 'Des glaçons', 'Des enveloppes vides'], correct: 1, hint: 'Faire place nette.', why: 'Un geste symbolique de renouvellement.' },
+  { cat: 'Traditions', level: 3, q: 'Quel État insulaire est célèbre pour être parmi les premiers à fêter le Nouvel An ?', a: ['Kiribati', 'Fidji', 'Maldives', 'Maurice'], correct: 0, hint: 'Ligne de changement de date.', why: 'Les îles de la Ligne (Kiribati) ouvrent le bal.' },
+  { cat: 'Traditions', level: 2, q: 'En Italie, quel aliment est traditionnellement associé à la prospérité au dîner du 31 ?', a: ['Les lentilles', 'Le riz au lait', 'La polenta blanche', 'Le panettone salé'], correct: 0, hint: 'Forme de petites pièces.', why: 'Leur forme rappelle les pièces de monnaie.' },
+  { cat: 'Traditions', level: 3, q: 'De quel poète écossais s’inspire le chant « Auld Lang Syne » ?', a: ['Walter Scott', 'Robert Burns', 'Lord Byron', 'Oscar Wilde'], correct: 1, hint: 'XVIIIe siècle.', why: 'Le poème a été recueilli et publié par Robert Burns.' },
+  { cat: 'Traditions', level: 2, q: 'Quelle plante de fin d’année invite traditionnellement à s’embrasser dessous ?', a: ['Le houx', 'Le gui', 'Le lierre', 'Le sapin'], correct: 1, hint: 'Boules blanches.', why: 'Le gui est un classique des fêtes d’hiver.' },
 
-  // Manche 2 · Inventions & Histoire perchée
-  { cat: 'Inventions', level: 2,
-    q: 'À l’origine, à quoi servait la pâte à modeler Play-Doh ?',
-    a: ['Calfeutrer des fenêtres', 'Nettoyer le papier peint (suie)', 'Faire des moules', 'Polir l’argenterie'], correct: 1,
-    hint: 'Chauffage au charbon.',
-    why: 'Elle retirait la suie laissée par les poêles sur les murs.' },
-  { cat: 'Histoire', level: 3,
-    q: 'Quel pays a mené la fameuse « guerre des émeus » en 1932 ?',
-    a: ['Nouvelle-Zélande', 'Australie', 'Canada', 'Afrique du Sud'], correct: 1,
-    hint: 'Gros oiseaux incapables de voler.',
-    why: 'Les autorités ont tenté de limiter les dégâts agricoles causés par les émeus.' },
-  { cat: 'Pop culture', level: 2,
-    q: 'D’où vient le surnom « spam » pour les messages indésirables ?',
-    a: ['Un bug informatique', 'Un sketch des Monty Python', 'Une marque de timbre', 'Un code militaire'], correct: 1,
-    hint: 'Boîte de conserve.',
-    why: 'La répétition envahissante du mot dans le sketch a inspiré le terme.' },
-  { cat: 'Inventions', level: 2,
-    q: 'Quel objet de bureau est né d’une colle jugée « ratée » ?',
-    a: ['Le trombone', 'Le Post-it', 'L’agrafeuse', 'Le surligneur'], correct: 1,
-    hint: 'Se décolle sans trace.',
-    why: 'L’adhésif repositionnable a trouvé son usage sur les notes.' },
-  { cat: 'Société', level: 3,
-    q: 'Qu’est-ce que le « syndrome de Paris » ?',
-    a: ['Le prix du café', 'Un choc lié au décalage entre mythe touristique et réalité', 'La peur des parapluies', 'Le jet-lag du métro'], correct: 1,
-    hint: 'Carte postale vs quotidien.',
-    why: 'Une forte idéalisation peut rendre la confrontation au réel déstabilisante.' },
-  { cat: 'Histoire', level: 3,
-    q: 'En quelle décennie a été envoyé le premier SMS ?',
-    a: ['Années 1970', 'Années 1990', 'Années 2000', 'Années 2010'], correct: 1,
-    hint: '1992.',
-    why: 'Le premier SMS a été envoyé en décembre 1992.' },
-  { cat: 'Histoire', level: 3,
-    q: 'Quel condiment a déjà été vendu comme remède au XIXe siècle ?',
-    a: ['La moutarde', 'Le ketchup', 'Le vinaigre', 'Le curry'], correct: 1,
-    hint: 'Tomate en flacon.',
-    why: 'Des préparations à base de tomate ont été commercialisées avec des vertus supposées.' },
-  { cat: 'Histoire', level: 3,
-    q: 'Quelle épreuve figurait au programme des JO de 1900 à Paris ?',
-    a: ['Curling sur herbe', 'Tir à la corde', 'Lancer de tong', 'Ping-pong en double'], correct: 1,
-    hint: 'Travail d’équipe.',
-    why: 'Le tir à la corde faisait partie des disciplines olympiques au début du XXe siècle.' },
-  { cat: 'Histoire', level: 2,
-    q: 'Quelle astuce a aidé à populariser la pomme de terre en France ?',
-    a: ['L’interdire aux nobles', 'La faire garder par des soldats pour attiser la curiosité', 'La vendre en pharmacie', 'La peindre en rouge'], correct: 1,
-    hint: 'Parmentier et mise en scène.',
-    why: 'La surveillance apparente a piqué la curiosité des habitants.' },
-  { cat: 'Design', level: 2,
-    q: 'Pourquoi les boîtes à pizza sont-elles souvent carrées alors que la pizza est ronde ?',
-    a: ['Moins de carton', 'Plus simples à fabriquer, plier et empiler', 'Aérer les angles', 'Tradition italienne'], correct: 1,
-    hint: 'Logistique.',
-    why: 'Le carré facilite la découpe à plat et le stockage.' },
+  // Manche 2 · Gastronomie & Table (QCM)
+  { cat: 'Gastronomie', level: 2, q: 'Quelle appellation française est protégée pour les vins effervescents de Reims et Épernay ?', a: ['Crémant', 'Champagne', 'Clairette', 'Muscadet'], correct: 1, hint: 'AOC historique.', why: 'Seuls les vins produits en Champagne selon le cahier des charges portent ce nom.' },
+  { cat: 'Gastronomie', level: 3, q: 'Quel terme désigne un champagne avec très peu ou pas de sucre ajouté après dégorgement ?', a: ['Demi-sec', 'Doux', 'Extra-Brut / Brut Nature', 'Moelleux'], correct: 2, hint: 'Faible dosage.', why: 'Le dosage en liqueur d’expédition est minimal ou nul.' },
+  { cat: 'Gastronomie', level: 2, q: 'Quel accompagnement classique met en valeur un foie gras ?', a: ['Chutney de figue ou pain d’épices', 'Ketchup', 'Moutarde forte', 'Sauce tomate'], correct: 0, hint: 'Contraste sucré-salé.', why: 'La douceur fruitée ou épicée équilibre le gras.' },
+  { cat: 'Gastronomie', level: 3, q: 'Qu’est-ce qu’un chapon ?', a: ['Un poisson de roche', 'Un coq castré élevé pour sa chair tendre', 'Une variété de truffe', 'Un fromage affiné'], correct: 1, hint: 'Volaille de fête.', why: 'L’élevage spécifique favorise l’onctuosité de la chair.' },
+  { cat: 'Gastronomie', level: 2, q: 'Quel dessert de fin d’année rappelle un morceau de bois coupé ?', a: ['Le mille-feuille', 'La bûche', 'Le Paris-Brest', 'Le flan'], correct: 1, hint: 'Souvent au chocolat ou marron.', why: 'Sa forme et son décor imitent une bûche.' },
+  { cat: 'Gastronomie', level: 3, q: 'Quelle base aromatique caractérise une sauce forestière ?', a: ['Citron et câpres', 'Champignons et échalotes', 'Curry et coco', 'Menthe et vinaigre'], correct: 1, hint: 'Sous-bois.', why: 'Les champignons revenus avec des échalotes signent la sauce.' },
+  { cat: 'Gastronomie', level: 2, q: 'Quel fromage persillé s’accorde particulièrement bien avec une poire ?', a: ['Camembert', 'Roquefort / Bleu', 'Emmental', 'Feta'], correct: 1, hint: 'Pâte bleue.', why: 'Le contraste lacté/salé et fruité fonctionne très bien.' },
+  { cat: 'Gastronomie', level: 3, q: 'Quel agrume relève souvent une purée de patate douce de fête ?', a: ['Citron vert', 'Orange', 'Pamplemousse', 'Cédrat'], correct: 1, hint: 'Zeste ou jus.', why: 'L’orange apporte de la fraîcheur et souligne la douceur de la patate douce.' },
+  { cat: 'Gastronomie', level: 2, q: 'Quel coquillage est incontournable sur un plateau d’hiver ?', a: ['La moule', 'L’huître', 'La coque', 'Le bigorneau'], correct: 1, hint: 'Se déguste avec citron ou vinaigre à l’échalote.', why: 'Grand classique des tables de fin d’année.' },
+  { cat: 'Gastronomie', level: 3, q: 'Quelle épice domine traditionnellement le pain d’épices ?', a: ['Safran', 'Cannelle / anis / gingembre', 'Curcuma', 'Cardamome verte seule'], correct: 1, hint: 'Parfum d’hiver.', why: 'Le mélange d’épices chaudes définit le pain d’épices.' },
 
-  // Manche 3 · Pièges du cerveau & Sciences
-  { cat: 'Sciences', level: 2,
-    q: 'Si un glaçon fond dans un verre d’eau à ras bord, que se passe-t-il ?',
-    a: ['Ça déborde toujours', 'Le niveau ne monte pas (en première approximation)', 'L’eau devient salée', 'Le verre rétrécit'], correct: 1,
-    hint: 'Archimède.',
-    why: 'L’eau fondue occupe le volume de la partie immergée.' },
-  { cat: 'Botanique', level: 3,
-    q: 'Quel fruit n’est PAS une baie en botanique, contrairement à la banane ?',
-    a: ['La tomate', 'La fraise', 'Le kiwi', 'L’avocat'], correct: 1,
-    hint: 'Akènes à l’extérieur.',
-    why: 'La botanique classe la fraise à part des baies vraies.' },
-  { cat: 'Sciences', level: 2,
-    q: 'Pourquoi les oignons font-ils pleurer ?',
-    a: ['Ils sont susceptibles', 'Composés soufrés irritants libérés à la coupe', 'Acidité du couteau', 'Humidité de l’air'], correct: 1,
-    hint: 'Chimie de cuisine.',
-    why: 'Les cellules libèrent des précurseurs qui irritent la cornée.' },
-  { cat: 'Biologie', level: 2,
-    q: 'Quel est l’intrus parmi ces espèces ?',
-    a: ['Hippocampe', 'Étoile de mer', 'Raie', 'Anguille'], correct: 1,
-    hint: 'Échinoderme.',
-    why: 'L’étoile de mer n’est pas un poisson.' },
-  { cat: 'Santé', level: 2,
-    q: 'Quelle durée correspond en général à une sieste flash efficace ?',
-    a: ['2 heures', '10 à 20 minutes', '45 minutes', '1 heure pile'], correct: 1,
-    hint: 'Éviter l’inertie du sommeil profond.',
-    why: 'Une sieste courte recharge l’attention sans lourdeur au réveil.' },
-  { cat: 'Technique', level: 2,
-    q: 'Quelle couleur ont le plus souvent les « boîtes noires » d’avion ?',
-    a: ['Noir mat', 'Orange vif', 'Jaune fluo', 'Argenté'], correct: 1,
-    hint: 'Visibilité après crash.',
-    why: 'La teinte haute visibilité facilite la localisation.' },
-  { cat: 'Géographie', level: 3,
-    q: 'Quel continent ne compte aucun désert majeur ?',
-    a: ['Asie', 'Europe', 'Amérique du Sud', 'Océanie'], correct: 1,
-    hint: 'Climat majoritairement tempéré.',
-    why: 'L’Europe n’a pas de grand désert au sens climatique.' },
-  { cat: 'Physique', level: 3,
-    q: 'Pourquoi le ciel paraît-il bleu en journée ?',
-    a: ['Reflet de l’océan', 'Diffusion de Rayleigh plus forte sur les courtes longueurs d’onde', 'CO₂', 'Ozone'], correct: 1,
-    hint: 'Optique atmosphérique.',
-    why: 'La lumière bleue est davantage diffusée par l’atmosphère.' },
-  { cat: 'Alimentation', level: 2,
-    q: 'Quelle est la particularité du miel pur bien conservé ?',
-    a: ['Il devient toxique', 'Il ne se périme pratiquement pas', 'Il tourne au vinaigre', 'Il perd tout sucre'], correct: 1,
-    hint: 'Faible teneur en eau.',
-    why: 'Son environnement défavorise la prolifération microbienne.' },
-  { cat: 'Psychologie', level: 3,
-    q: 'Qu’est-ce que l’effet Stroop ?',
-    a: ['Une illusion d’optique', 'Le ralentissement quand le mot contredit sa couleur d’encre', 'Un biais de survie', 'Une amnésie éclair'], correct: 1,
-    hint: 'Lire « ROUGE » écrit en bleu.',
-    why: 'La lecture automatique entre en conflit avec la dénomination de couleur.' },
+  // Manche 3 · Pop Culture, TV & Cinéma (RÉPONSE LIBRE - sans propositions)
+  { cat: 'Cinéma', level: 2, type: 'open', q: 'Quel film culte de Noël met en scène un garçon oublié seul chez lui face à deux cambrioleurs ?', answer: 'Maman, j’ai raté l’avion', accept: ['maman jai rate lavion', 'home alone'], hint: 'Kevin McCallister.', why: 'Sorti en 1990 avec Macaulay Culkin.' },
+  { cat: 'Cinéma', level: 3, type: 'open', q: 'Quel réalisateur a signé l’adaptation cinématographique du « Père Noël est une ordure » ?', answer: 'Jean-Marie Poiré', accept: ['jean marie poire', 'poire'], hint: 'Troupe du Splendid.', why: 'Le film est sorti en 1982.' },
+  { cat: 'TV', level: 2, type: 'open', q: 'Quel jeu télévisé pose la question « Est-ce votre dernier mot ? » ?', answer: 'Qui veut gagner des millions ?', accept: ['qui veut gagner des millions', 'qvgdm'], hint: 'Les paliers jusqu’au million.', why: 'Format culte adapté dans de nombreux pays.' },
+  { cat: 'Cinéma', level: 3, type: 'open', q: 'Quel compositeur a écrit le thème musical de Star Wars ?', answer: 'John Williams', accept: ['williams'], hint: 'Compositeur américain légendaire.', why: 'John Williams a signé les bandes originales de la saga.' },
+  { cat: 'Séries', level: 2, type: 'open', q: 'Dans quelle ville fictive vit la famille Simpson ?', answer: 'Springfield', accept: ['springfield'], hint: 'Commence par S.', why: 'Springfield est le décor de la série.' },
+  { cat: 'Cinéma', level: 3, type: 'open', q: 'Dans quel pays se déroule le film « Parasite » de Bong Joon-ho ?', answer: 'Corée du Sud', accept: ['coree du sud', 'coree'], hint: 'Séoul.', why: 'Le film sud-coréen a remporté la Palme d’or en 2019.' },
+  { cat: 'Musique', level: 2, type: 'open', q: 'Quel groupe britannique interprète « Bohemian Rhapsody » ?', answer: 'Queen', accept: ['queen'], hint: 'Freddie Mercury.', why: 'Titre paru sur l’album A Night at the Opera (1975).' },
+  { cat: 'Jeux TV', level: 2, type: 'open', q: 'Comment appelle-t-on le jeu où il faut deviner une chanson en quelques notes ?', answer: 'Blind test', accept: ['blindtest', 'blind test'], hint: 'Deux mots anglais.', why: 'Le principe repose sur la reconnaissance auditive rapide.' },
+  { cat: 'Cinéma', level: 3, type: 'open', q: 'Quel objet magique dans Harry Potter montre ce que l’on désire le plus ?', answer: 'Miroir du Riséd', accept: ['miroir du rised', 'rised'], hint: '« Désir » à l’envers.', why: 'Le miroir du Riséd reflète les désirs profonds.' },
+  { cat: 'Cinéma', level: 2, type: 'open', q: 'Quel héros vert grognon déteste Noël dans un conte célèbre ?', answer: 'Le Grinch', accept: ['grinch', 'le grinch'], hint: 'Dr. Seuss.', why: 'Le Grinch finit par comprendre l’esprit des fêtes.' },
 
-  // Manche 4 · Langage & Coïncidences
-  { cat: 'Langage', level: 2,
-    q: 'Qu’est-ce qu’un palindrome ?',
-    a: ['Mot sans voyelle', 'Mot ou phrase lisible dans les deux sens', 'Anagramme', 'Faute d’accord'], correct: 1,
-    hint: 'Kayak, radar.',
-    why: 'La suite de lettres reste identique à l’endroit et à l’envers.' },
-  { cat: 'Mémoire', level: 3,
-    q: 'À quoi correspond l’effet Mandela ?',
-    a: ['Bug de calculatrice', 'Faux souvenir collectif partagé', 'Illusion d’optique', 'Paradoxe temporel'], correct: 1,
-    hint: 'Souvenir commun mais faux.',
-    why: 'Plusieurs personnes se souviennent d’un détail qui ne s’est pas produit ainsi.' },
-  { cat: 'Langage', level: 2,
-    q: 'Que signifie « noyer le poisson » ?',
-    a: ['Vider l’aquarium', 'Embrouiller un sujet pour éviter de répondre clairement', 'Oublier l’apéro', 'Pêcher trop tôt'], correct: 1,
-    hint: 'Rhétorique.',
-    why: 'On détourne l’attention de la question centrale.' },
-  { cat: 'Psychologie', level: 2,
-    q: 'Que désigne le « syndrome de l’imposteur » ?',
-    a: ['Tricher à un jeu', 'Douter de sa légitimité malgré des preuves de réussite', 'Oublier son mot de passe', 'Jouer un rôle'], correct: 1,
-    hint: 'Impression d’usurper sa place.',
-    why: 'La personne attribue ses succès à la chance plutôt qu’à ses compétences.' },
-  { cat: 'Langage', level: 3,
-    q: 'Quel mot a été forgé pour se moquer de la peur des mots très longs ?',
-    a: ['Logophobie', 'Hippopotomonstrosesquippedaliophobie', 'Lexicomanie', 'Bibliophrénie'], correct: 1,
-    hint: 'Ironie maximale.',
-    why: 'Un mot-valise humoristique volontairement démesuré.' },
-  { cat: 'Langage', level: 2,
-    q: 'Que signifie « avoir le compas dans l’œil » ?',
-    a: ['Être bricoleur', 'Estimer juste distances et proportions à vue', 'Avoir bon goût', 'Être myope'], correct: 1,
-    hint: 'Géométrie.',
-    why: 'C’est la capacité à évaluer une mesure sans instrument.' },
-  { cat: 'Langage', level: 3,
-    q: 'Quel est le sens premier d’un « lapsus » ?',
-    a: ['Oubli définitif', 'Glissement involontaire de parole ou d’écriture', 'Néologisme', 'Citation'], correct: 1,
-    hint: 'Dire un mot pour un autre.',
-    why: 'Le terme latin renvoie à une glissade ou une erreur.' },
-  { cat: 'Langage', level: 3,
-    q: 'D’où vient l’expression « poser un lapin » ?',
-    a: ['Jeu de cartes', 'Argot du XIXe lié au fait de ne pas payer / honorer', 'Chasse ratée', 'Pari perdu'], correct: 1,
-    hint: 'Rendez-vous manqué.',
-    why: 'L’expression s’est fixée dans l’argot parisien au XIXe siècle.' },
-  { cat: 'Culture', level: 3,
-    q: 'Qu’est-ce qu’un « pangramme » ?',
-    a: ['Phrase utilisant toutes les lettres de l’alphabet', 'Anagramme de prénom', 'Mot à double sens', 'Suite de chiffres'], correct: 0,
-    hint: 'Phrases de test de police.',
-    why: 'Il sert notamment à vérifier l’affichage typographique.' },
-  { cat: 'Culture', level: 3,
-    q: 'Quel phénomène explique qu’on voie des visages dans des prises électriques ou des nuages ?',
-    a: ['Paréidolie', 'Synesthésie', 'Astigmatisme', 'Déjà-vu'], correct: 0,
-    hint: 'Détection de motifs familiers.',
-    why: 'Le cerveau cherche spontanément des visages dans des formes ambiguës.' },
+  // Manche 4 · Anecdotes & Records (QCM)
+  { cat: 'Records', level: 2, q: 'Quelle place est célèbre pour la descente d’une boule lumineuse au Nouvel An ?', a: ['Trafalgar Square', 'Times Square', 'Place Rouge', 'Shibuya'], correct: 1, hint: 'New York.', why: 'La tradition de Times Square remonte à 1907.' },
+  { cat: 'Insolite', level: 3, q: 'Quel animal a des empreintes très proches de celles de l’humain ?', a: ['Le koala', 'Le pangolin', 'La loutre', 'Le castor'], correct: 0, hint: 'Eucalyptus.', why: 'Les empreintes du koala trompent parfois l’observation.' },
+  { cat: 'Histoire', level: 2, q: 'Combien de jours compte une année bissextile ?', a: ['364', '365', '366', '367'], correct: 2, hint: '29 février.', why: 'L’ajout d’un jour rattrape le décalage astronomique.' },
+  { cat: 'Insolite', level: 3, q: 'À l’origine, à quoi servait la pâte Play-Doh ?', a: ['À calfeutrer', 'À nettoyer la suie des papiers peints', 'À coller le bois', 'À sculpter la cire'], correct: 1, hint: 'Murs au charbon.', why: 'Elle a été détournée en jouet dans les années 1950.' },
+  { cat: 'Géographie', level: 2, q: 'Quel continent n’a pas de désert majeur ?', a: ['Asie', 'Europe', 'Afrique', 'Australie'], correct: 1, hint: 'Climat majoritairement tempéré.', why: 'L’Europe ne compte pas de grand désert climatique.' },
+  { cat: 'Histoire', level: 3, q: 'En quelle année l’Homme a-t-il marché sur la Lune pour la première fois ?', a: ['1965', '1969', '1972', '1975'], correct: 1, hint: 'Apollo 11.', why: 'Neil Armstrong et Buzz Aldrin en juillet 1969.' },
+  { cat: 'Langage', level: 2, q: 'Qu’est-ce qu’un palindrome ?', a: ['Un mot sans voyelle', 'Un mot/phrase lisible dans les deux sens', 'Un synonyme', 'Un acronyme'], correct: 1, hint: 'Kayak, radar.', why: 'La lecture reste identique à l’endroit et à l’envers.' },
+  { cat: 'Sciences', level: 3, q: 'Quel phénomène fait qu’on voit des visages dans les nuages ?', a: ['Paréidolie', 'Réfraction', 'Éclipse', 'Osmose'], correct: 0, hint: 'Motifs familiers.', why: 'Le cerveau cherche spontanément des visages.' },
+  { cat: 'Histoire', level: 2, q: 'Quelle boisson est née comme préparation en pharmacie à la fin du XIXe siècle ?', a: ['Coca-Cola', 'Ginger ale', 'Limonade', 'Kéfir'], correct: 0, hint: 'Atlanta.', why: 'Créée en 1886 par John Pemberton.' },
+  { cat: 'Insolite', level: 3, q: 'Quel pays a mené la fameuse « guerre des émeus » en 1932 ?', a: ['Australie', 'Nouvelle-Zélande', 'Canada', 'Chili'], correct: 0, hint: 'Gros oiseaux.', why: 'Épisode historique improbable en Australie-Occidentale.' },
 
-  // Manche 5 · Finale Déjantée (×2 rapide)
-  { cat: 'Botanique', level: 3,
-    q: 'Les tournesols adultes suivent-ils toujours le Soleil d’est en ouest ?',
-    a: ['Oui, toute leur vie', 'Non, surtout jeunes ; matures, ils restent tournés vers l’est', 'Seulement la nuit', 'Sous la pluie'], correct: 1,
-    hint: 'Héliotropisme.',
-    why: 'La croissance différentielle ralentit à maturité.' },
-  { cat: 'Géographie', level: 3,
-    q: 'L’Everest est-il le point le plus éloigné du centre de la Terre ?',
-    a: ['Oui', 'Non, le Chimborazo profite du renflement équatorial', 'Oui, de 5 km', 'Non, le K2'], correct: 1,
-    hint: 'Forme de la Terre.',
-    why: 'Le renflement à l’équateur éloigne davantage le sommet du Chimborazo.' },
-  { cat: 'Physique', level: 2,
-    q: 'Les bananes sont-elles légèrement radioactives ?',
-    a: ['Oui, dangereuses', 'Très légèrement (potassium-40 naturel, sans danger)', 'Jamais', 'Uniquement bio'], correct: 1,
-    hint: 'Radioactivité naturelle.',
-    why: 'Le potassium naturel contient une infime part d’isotope radioactif.' },
-  { cat: 'Physique', level: 2,
-    q: 'Peut-on entendre des sons dans le vide spatial ?',
-    a: ['Oui, comme un vent', 'Non, il manque un milieu matériel pour propager l’onde', 'Oui, près du Soleil', 'En tendant l’oreille'], correct: 1,
-    hint: 'Acoustique.',
-    why: 'Le son a besoin d’un support (air, eau, métal) pour se déplacer.' },
-  { cat: 'Biologie', level: 3,
-    q: 'Les escargots ont-ils des « dents » ?',
-    a: ['Non', 'Oui, des milliers de minuscules denticules sur leur radula', 'Deux canines', 'Seulement l’hiver'], correct: 1,
-    hint: 'Langue râpeuse.',
-    why: 'La radula râpe la nourriture végétale.' },
-  { cat: 'Physique', level: 3,
-    q: 'L’eau chaude gèle-t-elle toujours plus vite que l’eau froide ?',
-    a: ['Oui, loi universelle', 'Non, l’effet Mpemba n’est ni constant ni garanti', 'Jamais', 'Seulement salée'], correct: 1,
-    hint: 'Thermodynamique.',
-    why: 'Les conditions initiales et l’environnement jouent un rôle décisif.' },
-  { cat: 'Biologie', level: 2,
-    q: 'Les caméléons changent-ils de couleur uniquement pour se camoufler ?',
-    a: ['Oui', 'Non, surtout pour l’humeur, la température et la communication', 'Pour faire peur', 'Pour dormir'], correct: 1,
-    hint: 'Signal social.',
-    why: 'Leur teinte reflète d’abord leur état physiologique et émotionnel.' },
-  { cat: 'Histoire', level: 2,
-    q: 'La Grande Muraille de Chine est-elle visible à l’œil nu depuis la Lune ?',
-    a: ['Oui', 'Non, c’est un mythe', 'Avec des jumelles', 'Seulement l’hiver'], correct: 1,
-    hint: 'Question d’échelle.',
-    why: 'Sa largeur reste trop faible par rapport à la distance.' },
-  { cat: 'Biologie', level: 2,
-    q: 'Les chauves-souris sont-elles aveugles ?',
-    a: ['Oui', 'Non, elles voient, en plus de l’écholocalisation', 'Uniquement le jour', 'Daltoniennes'], correct: 1,
-    hint: 'Idée reçue.',
-    why: 'La vision existe chez toutes les espèces, même si l’acuité varie.' },
-  { cat: 'Histoire', level: 3,
-    q: 'Existait-il un zéro dédié dans la numération romaine classique ?',
-    a: ['Oui, le Z', 'Non, pas de symbole dédié dans le système classique', 'Oui, le O', 'Oui, un point'], correct: 1,
-    hint: 'Chiffres romains.',
-    why: 'Le système romain classique n’utilisait pas de zéro positionnel.' }
+  // Manche 5 · Spéciale 31 Décembre (QCM · ×2 rapide)
+  { cat: 'Temps', level: 2, q: 'Quel est le premier mois de l’année grégorienne ?', a: ['Mars', 'Janvier', 'Décembre', 'Avril'], correct: 1, hint: 'Janus.', why: 'Janvier ouvre l’année civile.' },
+  { cat: 'Histoire', level: 3, q: 'Quel pape a instauré le calendrier grégorien en 1582 ?', a: ['Grégoire XIII', 'Léon X', 'Pie XII', 'Urbain II'], correct: 0, hint: 'Réforme du calendrier julien.', why: 'Il a corrigé la dérive saisonnière.' },
+  { cat: 'Temps', level: 2, q: 'Combien de secondes y a-t-il dans une heure ?', a: ['600', '1 800', '3 600', '7 200'], correct: 2, hint: '60 × 60.', why: 'Une heure vaut 60 minutes de 60 secondes.' },
+  { cat: 'Temps', level: 3, q: 'Quel fuseau horaire correspond à UTC+1 en hiver en France ?', a: ['GMT', 'CET', 'EST', 'PST'], correct: 1, hint: 'Central European Time.', why: 'CET correspond à UTC+1.' },
+  { cat: 'Astronomie', level: 2, q: 'Quel astre sert de repère au jour solaire ?', a: ['La Lune', 'Le Soleil', 'Mars', 'Vénus'], correct: 1, hint: 'Midi solaire.', why: 'La rotation terrestre face au Soleil définit le jour.' },
+  { cat: 'Astronomie', level: 3, q: 'Quel solstice marque le jour le plus court dans l’hémisphère nord ?', a: ['Solstice d’été', 'Solstice d’hiver', 'Équinoxe de mars', 'Équinoxe de septembre'], correct: 1, hint: 'Décembre.', why: 'L’inclinaison de l’axe terrestre est maximale à l’opposé du Soleil.' },
+  { cat: 'Calendrier', level: 2, q: 'Quel nom porte la veille du 1er janvier ?', a: ['Épiphanie', 'Saint-Sylvestre', 'Chandeleur', 'Toussaint'], correct: 1, hint: '31 décembre.', why: 'C’est la fête de saint Sylvestre Ier.' },
+  { cat: 'Sciences', level: 3, q: 'Quel instrument mesure le temps avec la plus haute précision ?', a: ['Clepsydre', 'Horloge atomique', 'Sablier', 'Cadran solaire'], correct: 1, hint: 'Transitions atomiques.', why: 'Elle sert de référence métrologique.' },
+  { cat: 'Langage', level: 2, q: 'Que signifie « repartir de zéro » ?', a: ['Abandonner', 'Recommencer sans tenir compte du passé', 'Compter à rebours', 'Diviser par deux'], correct: 1, hint: 'Compteur remis à neuf.', why: 'On efface les compteurs précédents.' },
+  { cat: 'Temps', level: 3, q: 'À quelle heure bascule-t-on du 31 décembre au 1er janvier ?', a: ['23:00', '00:00', '01:00', '12:00'], correct: 1, hint: 'Les douze coups.', why: 'Minuit marque le passage au 1er janvier.' }
 ];
 
 const rooms = new Map();
+
+function normalizeText(str) {
+  return String(str || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function isOpenAnswerCorrect(q, textAnswer) {
+  const clean = normalizeText(textAnswer);
+  if (!clean) return false;
+  const targets = [q.answer, ...(q.accept || [])].map(normalizeText);
+  return targets.some((t) => t && (clean === t || clean.includes(t)));
+}
 
 function makeCode() {
   let code;
@@ -290,11 +107,7 @@ function makeCode() {
 }
 
 function shuffleQuestions(list) {
-  const copy = list.map((item) => ({ ...item, a: [...item.a] }));
-  for (let i = copy.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
+  const copy = list.map((item) => ({ ...item, a: item.a ? [...item.a] : [] }));
   return copy.slice(0, 50).map((q, idx) => {
     const roundIndex = Math.floor(idx / 10);
     return {
@@ -334,10 +147,11 @@ function publicRoom(room) {
           roundIndex: q.roundIndex,
           roundQuestion: q.roundQuestion,
           roundTitle: q.roundTitle,
+          type: q.type || 'mcq',
           cat: q.cat,
           level: q.level,
           q: q.q,
-          a: q.a,
+          a: q.type === 'open' ? [] : q.a,
           endsAt: room.endsAt
         }
       : null,
@@ -365,15 +179,16 @@ function startQuestion(room) {
   room.result = null;
   room.pendingDouble = new Set();
   room.pendingShield = new Set();
-  room.endsAt = Date.now() + 20000;
+  room.endsAt = Date.now() + 25000;
   io.to(room.code).emit('room:update', publicRoom(room));
-  room.qTimer = setTimeout(() => revealQuestion(room), 20000);
+  room.qTimer = setTimeout(() => revealQuestion(room), 25000);
 }
 
 function revealQuestion(room) {
   if (room.status !== 'playing') return;
   clearTimers(room);
   const q = room.questions[room.qIndex];
+  const isOpen = q.type === 'open';
   const basePoints = q.level === 3 ? 2 : 1;
   const rows = [];
 
@@ -382,7 +197,8 @@ function revealQuestion(room) {
     let bestTime = Infinity;
     for (const p of room.players.values()) {
       const ans = room.answers.get(p.id);
-      if (ans && ans.choice === q.correct && ans.at < bestTime) {
+      const ok = ans && (isOpen ? isOpenAnswerCorrect(q, ans.text) : ans.choice === q.correct);
+      if (ok && ans.at < bestTime) {
         bestTime = ans.at;
         fastestWinnerId = p.id;
       }
@@ -391,7 +207,7 @@ function revealQuestion(room) {
 
   for (const p of room.players.values()) {
     const ans = room.answers.get(p.id);
-    const correct = ans && ans.choice === q.correct;
+    const correct = ans && (isOpen ? isOpenAnswerCorrect(q, ans.text) : ans.choice === q.correct);
     let points = 0;
 
     if (correct) {
@@ -420,7 +236,13 @@ function revealQuestion(room) {
   }
 
   room.status = 'reveal';
-  room.result = { correct: q.correct, why: q.why, rows };
+  room.result = {
+    type: isOpen ? 'open' : 'mcq',
+    correct: isOpen ? null : q.correct,
+    answerText: isOpen ? q.answer : q.a[q.correct],
+    why: q.why,
+    rows
+  };
   io.to(room.code).emit('room:update', publicRoom(room));
 }
 
@@ -537,10 +359,14 @@ io.on('connection', (socket) => {
     io.to(room.code).emit('room:update', publicRoom(room));
   });
 
-  socket.on('answer:submit', ({ choice }) => {
+  socket.on('answer:submit', ({ choice, text }) => {
     const room = rooms.get(socket.data.roomCode);
     if (!room || room.status !== 'playing' || room.answers.has(socket.id)) return;
-    room.answers.set(socket.id, { choice, at: Date.now(), endsAt: room.endsAt });
+    const q = room.questions[room.qIndex];
+    const entry = q.type === 'open'
+      ? { text: String(text || '').trim().slice(0, 80), at: Date.now(), endsAt: room.endsAt }
+      : { choice, at: Date.now(), endsAt: room.endsAt };
+    room.answers.set(socket.id, entry);
     io.to(room.code).emit('room:update', publicRoom(room));
 
     if (room.answers.size >= room.players.size) {
