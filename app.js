@@ -2,7 +2,7 @@ const socket = io();
 const $ = (id) => document.getElementById(id);
 let room = null, answered = false, removed = [], ticker = null, shownQuestion = null, lastTickSec = null;
 let soundEnabled = false, audioCtx = null, tvMode = false;
-const sections = ["home", "lobby", "game", "checkpoint", "reveal", "finished"];
+const sections = ["home", "lobby", "game", "review", "checkpoint", "reveal", "finished"];
 
 const JOKER_LABEL = {
   fifty: "50/50",
@@ -41,7 +41,28 @@ $("tvToggle").onclick = () => {
   $("tvToggle").textContent = tvMode ? "📱 Vue Joueur" : "📺 Mode TV";
 };
 
-function show(id) { sections.forEach((x) => $(x)?.classList.toggle("hidden", x !== id)); }
+function show(id) {
+  let el = $(id);
+  if (!el && id === "review") {
+    const main = document.querySelector("main.shell") || document.body;
+    el = document.createElement("section");
+    el.id = "review";
+    el.className = "panel hidden";
+    el.innerHTML = `
+      <div class="eyebrow">VALIDATION ORTHOGRAPHE · ANIMATEUR</div>
+      <h2>Réponses libres à valider</h2>
+      <p class="muted tiny" id="reviewExpected"></p>
+      <div id="reviewList" class="players"></div>
+      <div id="reviewActions" class="hidden" style="margin-top:12px;">
+        <button id="confirmReview" class="primary" type="button">Valider les points</button>
+      </div>
+      <p class="muted tiny" id="reviewWait">En attente de la validation de l'animateur…</p>
+    `;
+    main.appendChild(el);
+    $("confirmReview").onclick = () => socket.emit("host:review:confirm");
+  }
+  sections.forEach((x) => $(x)?.classList.toggle("hidden", x !== id));
+}
 
 function toast(msg) {
   const el = $("toast");
@@ -60,7 +81,7 @@ $("create").onclick = () => {
   if (!name) return toast("Entre ton pseudo d'animateur.");
   socket.emit("room:create", { name }, (r) => {
     if (!r?.ok) toast(r?.error || "Erreur création.");
-    else toast("Salon créé !");
+    else toast("Salon créé (animateur hors jeu).");
   });
 };
 
@@ -114,14 +135,18 @@ function renderRoom() {
   if (room.status === "lobby") {
     show("lobby");
     $("codeDisplay").textContent = room.code;
-    $("players").innerHTML = room.players
-      .map((p) => `<div class="player"><span>${esc(p.name)} ${p.id === room.hostId ? "👑" : ""}</span><b>Prêt</b></div>`)
+    const hostLine = room.hostPlayer
+      ? `<div class="player"><span>👑 ${esc(room.hostPlayer.name)} (Animateur)</span><b>Hors jeu</b></div>`
+      : "";
+    const playerLines = room.players
+      .map((p) => `<div class="player"><span>${esc(p.name)}</span><b>Prêt</b></div>`)
       .join("");
+    $("players").innerHTML = hostLine + playerLines;
     $("hostJokerBrief")?.classList.toggle("hidden", !host);
     $("start").classList.toggle("hidden", !host);
-    $("start").disabled = room.players.length < 2;
+    $("start").disabled = room.players.length < 1;
     $("lobbyHint").textContent = host
-      ? (room.players.length < 2 ? "Attends au moins un autre joueur." : "Tout le monde est prêt ? Lance la partie.")
+      ? (room.players.length < 1 ? "Attends qu'au moins un joueur rejoigne." : "Tout le monde est prêt ? Lance la partie.")
       : "En attente du lancement par l'animateur…";
   } else if (room.status === "playing") {
     show("game");
@@ -130,6 +155,9 @@ function renderRoom() {
     renderQuestion();
     renderScores();
     renderJokerFeed();
+  } else if (room.status === "review") {
+    show("review");
+    renderReview(host);
   } else if (room.status === "checkpoint") {
     show("checkpoint");
     renderCheckpoint(host);
@@ -144,6 +172,37 @@ function renderRoom() {
     $("winner").textContent = (sorted[0]?.name || "Quelqu'un") + " remporte la partie !";
     $("finalScores").innerHTML = sorted.map((p, i) => scoreLine(p, i)).join("");
   }
+}
+
+function renderReview(host) {
+  clearInterval(ticker);
+  const pr = room.pendingReview;
+  if (!pr) return;
+  $("reviewExpected").textContent = `Réponse attendue : ${pr.answerText} — ${pr.why}`;
+  $("reviewList").innerHTML = pr.entries
+    .map((e) => {
+      const badge = e.approved ? "✓ Point accordé" : "✕ Refusé";
+      const controls = host
+        ? `<div style="display:flex;gap:6px;">
+             <button type="button" class="secondary tiny" data-rev-id="${esc(e.id)}" data-rev-ok="1">✓</button>
+             <button type="button" class="secondary tiny" data-rev-id="${esc(e.id)}" data-rev-ok="0">✕</button>
+           </div>`
+        : `<b>${badge}</b>`;
+      return `<div class="player"><div><b>${esc(e.name)}</b> : <span>${esc(e.text || "(aucune réponse)")}</span> <span class="muted tiny">(${badge})</span></div>${controls}</div>`;
+    })
+    .join("");
+  if (host) {
+    document.querySelectorAll("[data-rev-id]").forEach((btn) => {
+      btn.onclick = () => {
+        socket.emit("host:review:toggle", {
+          playerId: btn.dataset.revId,
+          approved: btn.dataset.revOk === "1"
+        });
+      };
+    });
+  }
+  $("reviewActions").classList.toggle("hidden", !host);
+  $("reviewWait").classList.toggle("hidden", host);
 }
 
 function renderCheckpoint(host) {
@@ -164,6 +223,7 @@ function renderCheckpoint(host) {
 function renderQuestion() {
   if (!room.question) return;
   const q = room.question;
+  const host = isHost();
   if (shownQuestion !== q.number) {
     shownQuestion = q.number;
     lastTickSec = null;
@@ -176,13 +236,15 @@ function renderQuestion() {
   const basePts = q.level === 3 ? 2 : 1;
   $("round").textContent = `MANCHE ${q.roundIndex + 1}/5 · QUESTION ${q.roundQuestion}/10 (total ${q.number}/${room.totalQuestions})`;
   $("roundTitle").textContent = q.roundTitle;
-  $("roundRule").textContent = q.type === "open" ? "RÉPONSE LIBRE" : (q.roundIndex === 4 ? "FINALE · ×2 AU PLUS RAPIDE" : "BARÈME STANDARD");
+  $("roundRule").textContent = q.type === "open" ? "RÉPONSE LIBRE · VALIDATION ANIMATEUR" : (q.roundIndex === 4 ? "FINALE · ×2 AU PLUS RAPIDE" : "BARÈME STANDARD");
   $("category").textContent = q.cat.toUpperCase();
   $("level").textContent = `${["", "FACILE", "MOYEN", "DIFFICILE"][q.level] || ""} · ${basePts} PT${basePts > 1 ? "S" : ""}`;
   $("question").textContent = q.q;
 
   if (!$("answers").children.length) {
-    if (q.type === "open") {
+    if (host) {
+      $("answers").innerHTML = `<div class="muted tiny">Tu es animateur (hors jeu) : observe les réponses en direct et contrôle le plateau.</div>`;
+    } else if (q.type === "open") {
       $("answers").innerHTML = `
         <div class="open-answer">
           <input id="openInput" maxlength="80" placeholder="Écris ta réponse ici..." autocomplete="off">
@@ -226,8 +288,8 @@ function renderQuestion() {
   document.querySelectorAll("[data-joker]").forEach((b) => {
     const key = b.dataset.joker;
     const blockedByType = q.type === "open" && key === "fifty";
-    b.classList.toggle("used", !p?.jokers?.[key]);
-    b.disabled = answered || blockedByType || !p?.jokers?.[key];
+    b.classList.toggle("used", !host && !p?.jokers?.[key]);
+    b.disabled = host || answered || blockedByType || !p?.jokers?.[key];
   });
 
   clearInterval(ticker);
@@ -249,6 +311,7 @@ function renderQuestion() {
 
 document.querySelectorAll("[data-joker]").forEach((b) => {
   b.onclick = () => {
+    if (isHost()) return;
     const joker = b.dataset.joker;
     beep(880, 0.08, "triangle", 0.07);
     socket.emit("joker:use", { joker });
@@ -308,7 +371,10 @@ function renderReveal(host) {
   $("explanation").textContent = room.result.why;
   $("roundScores").innerHTML = [...room.result.rows]
     .sort((a, b) => b.score - a.score)
-    .map((p) => `<div class="scoreline"><span>${esc(p.name)} ${p.correct ? "✓" : "—"}${p.fastest ? " ⚡" : ""}</span><b>+${p.points} · ${p.score} pts</b></div>`)
+    .map((p) => {
+      const rep = p.text ? ` — « ${esc(p.text)} »` : "";
+      return `<div class="scoreline"><span>${esc(p.name)}${rep} ${p.correct ? "✓" : "—"}${p.fastest ? " ⚡" : ""}</span><b>+${p.points} · ${p.score} pts</b></div>`;
+    })
     .join("");
   $("revealHostActions").classList.toggle("hidden", !host);
   $("nextHint").textContent = host ? "Choisis l'étape suivante ci-dessus." : "L'animateur va passer à la question suivante…";
