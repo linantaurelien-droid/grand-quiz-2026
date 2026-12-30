@@ -6,10 +6,8 @@ const sections = ["home", "lobby", "game", "review", "checkpoint", "reveal", "fi
 
 const JOKER_LABEL = {
   fifty: "50/50",
-  time: "+15s",
   double: "×2",
-  hint: "Indice",
-  shield: "Bouclier"
+  chrono: "Chrono -10s"
 };
 
 function beep(freq = 660, duration = 0.09, type = "sine", gainVal = 0.08) {
@@ -236,7 +234,7 @@ function renderQuestion() {
   const basePts = q.level === 3 ? 2 : 1;
   $("round").textContent = `MANCHE ${q.roundIndex + 1}/5 · QUESTION ${q.roundQuestion}/10 (total ${q.number}/${room.totalQuestions})`;
   $("roundTitle").textContent = q.roundTitle;
-  $("roundRule").textContent = q.type === "open" ? "RÉPONSE LIBRE · VALIDATION ANIMATEUR" : (q.roundIndex === 4 ? "FINALE · ×2 AU PLUS RAPIDE" : "BARÈME STANDARD");
+  $("roundRule").textContent = q.type === "open" ? "RÉPONSE LIBRE · 50/50 & CHRONO -10S BLOQUÉS" : (q.roundIndex === 4 ? "FINALE · ×2 AU PLUS RAPIDE" : "BARÈME STANDARD");
   $("category").textContent = q.cat.toUpperCase();
   $("level").textContent = `${["", "FACILE", "MOYEN", "DIFFICILE"][q.level] || ""} · ${basePts} PT${basePts > 1 ? "S" : ""}`;
   $("question").textContent = q.q;
@@ -287,7 +285,7 @@ function renderQuestion() {
   const p = room.players.find((x) => x.id === socket.id);
   document.querySelectorAll("[data-joker]").forEach((b) => {
     const key = b.dataset.joker;
-    const blockedByType = q.type === "open" && key === "fifty";
+    const blockedByType = q.type === "open" && (key === "fifty" || key === "chrono");
     b.classList.toggle("used", !host && !p?.jokers?.[key]);
     b.disabled = host || answered || blockedByType || !p?.jokers?.[key];
   });
@@ -313,10 +311,11 @@ document.querySelectorAll("[data-joker]").forEach((b) => {
   b.onclick = () => {
     if (isHost()) return;
     const joker = b.dataset.joker;
+    if (room?.question?.type === "open" && (joker === "fifty" || joker === "chrono")) {
+      return toast("Indisponible en réponse libre.");
+    }
     beep(880, 0.08, "triangle", 0.07);
     socket.emit("joker:use", { joker });
-    b.classList.add("used");
-    b.disabled = true;
   };
 });
 
@@ -327,8 +326,6 @@ socket.on("joker:effect", (e) => {
       b.classList.toggle("removed", removed.includes(+b.dataset.choice));
     });
     $("jokerNote").textContent = "Deux mauvaises réponses ont été éliminées.";
-  } else if (e.joker === "hint") {
-    $("jokerNote").textContent = "Indice : " + e.text;
   }
 });
 socket.on("joker:message", toast);
