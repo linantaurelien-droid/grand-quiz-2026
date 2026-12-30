@@ -315,17 +315,21 @@ io.on('connection', (socket) => {
     rooms.set(code, room);
     socket.join(code);
     socket.data.roomCode = code;
-    socket.emit('room:update', publicRoom(room));
+    console.log(`[room:create] code=${code} host=${cleanName} rooms=${rooms.size}`);
+    io.to(code).emit('room:update', publicRoom(room));
     cb?.({ ok: true, code });
   });
 
   socket.on('room:join', ({ code, name }, cb) => {
-    const clean = String(code || '').trim();
+    const clean = String(code || '').replace(/\D/g, '').slice(0, 6);
     const cleanName = String(name || '').trim().slice(0, 18);
     if (!cleanName) return cb?.({ ok: false, error: 'Pseudo requis.' });
 
     const room = rooms.get(clean);
-    if (!room) return cb?.({ ok: false, error: 'Salon introuvable.' });
+    if (!room) {
+      console.log(`[room:join] miss code=${clean} rooms=${Array.from(rooms.keys()).join(',')}`);
+      return cb?.({ ok: false, error: 'Salon introuvable.' });
+    }
     if (room.status !== 'lobby') return cb?.({ ok: false, error: 'Partie déjà lancée.' });
     if (room.players.size >= 6) return cb?.({ ok: false, error: 'Salon complet (6 joueurs max).' });
 
