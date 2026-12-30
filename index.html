@@ -1,128 +1,159 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#070a1c"><title>Le Grand Quiz Santé 2026</title><link rel="stylesheet" href="/style.css"></head>
-<body><main class="shell">
-<header>
-  <div class="brand">✦ LE GRAND QUIZ <b>SANTÉ</b></div>
-  <div class="header-actions">
-    <button id="soundToggle" class="secondary tiny" type="button">🔇 Son OFF</button>
-    <button id="tvToggle" class="secondary tiny hidden" type="button">📺 Mode TV</button>
-    <div class="tag">PLATEAU TV · 100 % SANTÉ</div>
-  </div>
-</header>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Le Grand Quiz · Spécial Réveillon</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand">LE GRAND QUIZ <b>2026</b></div>
+      <div class="tag">RÉVEILLON · 5 MANCHES</div>
+      <div class="header-actions">
+        <button id="soundToggle" class="secondary" type="button">🔇 Son OFF</button>
+        <button id="tvToggle" class="secondary hidden" type="button">📺 Mode TV</button>
+      </div>
+    </header>
 
-<section id="home" class="panel hero">
-  <div class="eyebrow">LE PLATEAU EST À VOUS</div>
-  <h1>Qui sera le<br><span>champion santé ?</span></h1>
-  <p>Jouez en direct, défiez vos proches et gardez vos jokers pour le bon moment.</p>
-  <div class="entry">
-    <label for="nickname">Ton pseudo (animateur ou invité)</label>
-    <input id="nickname" maxlength="18" placeholder="Ex. Alex (obligatoire pour jouer)" value="">
-    <button id="create" class="primary">Créer une partie (Animateur)</button>
-    <div class="or">OU REJOINDRE AVEC UN CODE</div>
-    <label for="joinNickname" class="tiny">Pseudo du joueur invité (optionnel si identique ci-dessus)</label>
-    <input id="joinNickname" maxlength="18" placeholder="Ton pseudo invité" value="">
-    <input id="roomcode" inputmode="numeric" maxlength="6" placeholder="Code à 6 chiffres">
-    <button id="join" class="secondary">Rejoindre le salon</button>
-  </div>
-  <p class="tiny">2 à 6 joueurs · 5 manches · 50 questions (Moyen / Difficile) · Contrôle animateur</p>
-</section>
+    <main class="shell" style="padding:0;">
+      <section id="home" class="panel hero">
+        <div class="eyebrow">PLATEAU MULTIJOUEUR · SMARTPHONES &amp; TV</div>
+        <h1>Le Grand Quiz <span>du Réveillon</span></h1>
+        <p class="muted">
+          50 questions réparties en 5 manches à thème, dont une manche sans choix multiple validée par l’animateur,
+          3 jokers stratégiques et le sprint final ×2.
+        </p>
 
-<section id="lobby" class="panel hidden">
-  <div class="eyebrow">SALON PRIVÉ</div>
-  <h2>Code de la partie</h2>
-  <div class="code" id="codeDisplay">------</div>
-  <p class="muted">Partage ce code : chaque invité choisira son pseudo en entrant.</p>
-  <div id="players" class="players"></div>
-  <p id="lobbyHint" class="muted"></p>
-  <div id="hostJokerBrief" class="panel hidden" style="margin-top:12px;text-align:left;">
-    <div class="eyebrow">BRIEF ANIMATEUR · JOKERS &amp; BARÈME</div>
-    <ul class="tiny" style="margin:8px 0 0 18px;line-height:1.5;">
-      <li><b>Points</b> : Moyen = 1 pt · Difficile = 2 pts (Manche 5 : ×2 pour la bonne réponse la plus rapide).</li>
-      <li><b>50/50</b> : élimine 2 mauvaises réponses sur la question en cours.</li>
-      <li><b>+15s</b> : ajoute 15 secondes au chrono du salon.</li>
-      <li><b>×2</b> : double les points gagnés si la réponse est juste.</li>
-      <li><b>Indice</b> : révèle une piste ciblée sur la question en cours.</li>
-      <li><b>Bouclier</b> : protège en cas de mauvaise réponse (aucun point perdu).</li>
-    </ul>
-  </div>
-  <button id="start" class="primary" disabled>Lancer la partie</button>
-</section>
+        <div class="entry">
+          <input id="nickname" maxlength="18" placeholder="Pseudo animateur (hors jeu)" autocomplete="off">
+          <button id="create" class="primary" type="button">Créer un salon (Animateur)</button>
 
-<section id="game" class="hidden">
-  <div id="roundSteps" class="round-steps" aria-hidden="true">
-    <div class="round-step"></div><div class="round-step"></div><div class="round-step"></div><div class="round-step"></div><div class="round-step"></div>
-  </div>
-  <div class="gamebar"><span id="round">MANCHE 1 · QUESTION 1/50</span><span id="clock">20</span></div>
-  <div class="meter"><div id="meterFill"></div></div>
-  <div class="panel question">
-    <div id="lowerThird" class="lower-third"><b id="roundTitle">MANCHE 1</b><span class="muted tiny" id="roundRule"></span></div>
-    <div class="eyebrow" id="category">SANTÉ</div>
-    <div class="level" id="level">MOYEN · 1 PT</div>
-    <h2 id="question">Question</h2>
-    <div id="answers" class="answers"></div>
-    <div class="jokerTitle">TES JOKERS</div>
-    <div class="jokers">
-      <button data-joker="fifty">½ <small>50/50</small></button>
-      <button data-joker="time">＋15s <small>Temps</small></button>
-      <button data-joker="double">×2 <small>Points</small></button>
-      <button data-joker="hint">💡 <small>Indice</small></button>
-      <button data-joker="shield">⬡ <small>Bouclier</small></button>
-    </div>
-    <div id="jokerNote" class="muted tiny"></div>
-    <div id="jokerLegend" class="muted tiny"><b>50/50</b> : retire 2 choix · <b>+15s</b> : +15 s · <b>×2</b> : points doublés · <b>Indice</b> : piste utile · <b>Bouclier</b> : protège l'erreur</div>
+          <div class="or">OU REJOINDRE UNE PARTIE</div>
+
+          <input id="joinNickname" maxlength="18" placeholder="Ton pseudo joueur (si différent)" autocomplete="off">
+          <input id="roomcode" maxlength="6" inputmode="numeric" placeholder="Code du salon à 6 chiffres" autocomplete="off">
+          <button id="join" type="button">Rejoindre le salon</button>
+        </div>
+      </section>
+
+      <section id="lobby" class="panel hidden">
+        <div class="eyebrow">SALON D’ATTENTE</div>
+        <div class="code" id="codeDisplay">------</div>
+        <div id="players" class="players"></div>
+
+        <div id="hostJokerBrief" class="muted tiny hidden" style="margin-bottom:10px;">
+          Rappel animateur : tu es hors jeu. Chaque joueur dispose de <b>50/50</b>, <b>×2</b> et <b>Chrono -10s</b>
+          (50/50 et Chrono -10s sont bloqués en réponse libre).
+        </div>
+
+        <button id="start" class="primary hidden" type="button">Lancer la partie</button>
+        <p id="lobbyHint" class="muted tiny"></p>
+      </section>
+
+      <section id="game" class="panel hidden">
+        <div class="round-steps" id="roundSteps">
+          <div class="round-step"></div>
+          <div class="round-step"></div>
+          <div class="round-step"></div>
+          <div class="round-step"></div>
+          <div class="round-step"></div>
+        </div>
+
+        <div class="gamebar">
+          <div>
+            <div id="round" class="eyebrow"></div>
+            <div id="roundTitle" class="muted tiny"></div>
+          </div>
+          <div id="clock">25</div>
+        </div>
+
+        <div class="meter"><div id="meterFill"></div></div>
+
+        <div class="lower-third">
+          <span id="category" class="tag"></span>
+          <span id="roundRule" class="muted tiny"></span>
+        </div>
+
+        <div class="question">
+          <span id="level" class="level"></span>
+          <h2 id="question"></h2>
+          <div id="answers" class="answers"></div>
+        </div>
+
+        <div id="jokerLegend" class="jokerTitle">JOKERS (3 PAR JOUEUR)</div>
+        <div class="jokers">
+          <button type="button" data-joker="fifty">50/50 <small>QCM</small></button>
+          <button type="button" data-joker="double">×2 <small>Points</small></button>
+          <button type="button" data-joker="chrono">Chrono -10s <small>Sabotage</small></button>
+        </div>
+        <p id="jokerNote" class="muted tiny"></p>
+
+        <div id="hostControls" class="hidden" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;">
+          <button id="hostNext" class="primary" type="button">Passer / Valider</button>
+          <button id="hostCheckpoint" class="secondary" type="button">Checkpoint</button>
+          <button id="hostFinish" class="secondary" type="button">Terminer</button>
+        </div>
+
+        <div class="gamebar" style="margin-top:16px;">
+          <span class="eyebrow">CLASSEMENT EN DIRECT</span>
+          <span id="answered" class="muted tiny"></span>
+        </div>
+        <div id="scores" class="players"></div>
+
+        <div class="jokerTitle">FIL DES JOKERS</div>
+        <div id="jokerFeed" class="muted tiny"></div>
+      </section>
+
+      <section id="review" class="panel hidden">
+        <div class="eyebrow">VALIDATION ORTHOGRAPHE · ANIMATEUR</div>
+        <h2>Réponses libres à valider</h2>
+        <p id="reviewExpected" class="muted tiny"></p>
+        <div id="reviewList" class="players"></div>
+        <div id="reviewActions" class="hidden" style="margin-top:12px;">
+          <button id="confirmReview" class="primary" type="button">Valider les points</button>
+        </div>
+        <p id="reviewWait" class="muted tiny">En attente de la validation de l’animateur…</p>
+      </section>
+
+      <section id="checkpoint" class="panel hidden">
+        <div class="eyebrow">PAUSE CHECKPOINT</div>
+        <h2>Classement &amp; jokers</h2>
+        <div id="checkpointScores" class="players"></div>
+        <div id="checkpointJokers" class="players"></div>
+        <div id="checkpointHostActions" class="hidden" style="display:flex;gap:8px;margin-top:12px;">
+          <button id="hostResume" class="primary" type="button">Reprendre</button>
+          <button id="hostFinish" class="secondary" type="button">Terminer</button>
+        </div>
+        <p id="checkpointWait" class="muted tiny">L’animateur prépare la reprise…</p>
+      </section>
+
+      <section id="reveal" class="panel hidden">
+        <div class="eyebrow">RÉSULTAT</div>
+        <h2 id="revealTitle"></h2>
+        <p id="explanation" class="muted"></p>
+        <div id="roundScores" class="players"></div>
+        <div id="revealHostActions" class="hidden" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+          <button id="hostNextFromReveal" class="primary" type="button">Question suivante</button>
+          <button id="hostCheckpointFromReveal" class="secondary" type="button">Checkpoint</button>
+        </div>
+        <p id="nextHint" class="muted tiny"></p>
+      </section>
+
+      <section id="finished" class="panel hidden">
+        <div class="eyebrow">FIN DE PARTIE</div>
+        <h2 id="winner"></h2>
+        <div id="finalScores" class="players"></div>
+      </section>
+    </main>
+
+    <footer>Bon réveillon · Le Grand Quiz</footer>
   </div>
 
-  <div id="hostControls" class="panel hidden">
-    <h3>Contrôle Animateur 👑</h3>
-    <div class="jokers">
-      <button id="hostNext" class="secondary">Question suivante</button>
-      <button id="hostCheckpoint" class="secondary">Point scores &amp; jokers</button>
-      <button id="hostFinish" class="secondary">Clôturer</button>
-    </div>
-  </div>
+  <div id="toast" class="toast hidden"></div>
 
-  <div class="panel">
-    <h3>Classement en direct</h3>
-    <div id="scores"></div>
-    <div id="answered" class="muted tiny"></div>
-    <h4 class="tiny" style="margin-top:12px;">Jokers utilisés</h4>
-    <div id="jokerFeed" class="muted tiny"></div>
-  </div>
-</section>
-
-<section id="checkpoint" class="panel hidden">
-  <div class="eyebrow">POINT ANIMATEUR</div>
-  <h2>Scores &amp; jokers en cours</h2>
-  <div id="checkpointScores"></div>
-  <h3 style="margin-top:14px;">État des jokers par joueur</h3>
-  <div id="checkpointJokers" class="tiny"></div>
-  <div id="checkpointHostActions" class="hidden" style="margin-top:14px;">
-    <button id="hostResume" class="primary">Reprendre la question suivante</button>
-  </div>
-  <p class="muted tiny" id="checkpointWait">En attente de l'animateur…</p>
-</section>
-
-<section id="reveal" class="panel hidden">
-  <div class="eyebrow">RÉPONSE ET EXPLICATION</div>
-  <h2 id="revealTitle">Bonne réponse</h2>
-  <p id="explanation"></p>
-  <div id="roundScores"></div>
-  <div id="revealHostActions" class="hidden" style="margin-top:12px;">
-    <button id="hostNextFromReveal" class="primary">Passer à la question suivante</button>
-    <button id="hostCheckpointFromReveal" class="secondary">Point scores &amp; jokers</button>
-  </div>
-  <p class="muted" id="nextHint">L'animateur contrôle le passage à la question suivante.</p>
-</section>
-
-<section id="finished" class="panel hidden">
-  <div class="eyebrow">FIN DE LA PARTIE</div>
-  <h1>🏆 Bravo !</h1>
-  <h2 id="winner"></h2>
-  <div id="finalScores"></div>
-  <button class="primary" onclick="location.reload()">Nouvelle partie</button>
-</section>
-
-<div id="toast" class="toast hidden"></div>
-<footer>LE GRAND QUIZ SANTÉ · Le savoir fait gagner.</footer>
-</main>
-<script src="/socket.io/socket.io.js"></script><script src="/app.js"></script></body></html>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
