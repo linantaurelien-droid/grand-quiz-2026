@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Le grand Quizz 2026 · Spécial Réveillon</title>
+  <title>Le grand Quizz 2026</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -19,35 +19,26 @@
 
     <main>
       <section id="home" class="panel hero">
-        <div class="eyebrow">🎆 PLATEAU MULTIJOUEUR · SMARTPHONES &amp; TV</div>
+        <div class="eyebrow">🎆 PLATEAU MULTIJOUEUR</div>
         <h1>Le grand Quizz <span>2026</span></h1>
-        <p class="muted">
-          50 questions réparties en 5 manches à thème, dont une manche sans choix multiple validée par l’animateur,
-          3 jokers stratégiques et le sprint final ×2.
-        </p>
+        <p class="muted">50 questions, 5 manches, 3 jokers et validation orthographique par l’animateur.</p>
 
         <div class="entry">
           <input id="nickname" maxlength="18" placeholder="Pseudo animateur (hors jeu)" autocomplete="off">
           <button id="create" class="primary" type="button">Créer un salon (Animateur)</button>
 
-          <div class="or">OU REJOINDRE UNE PARTIE</div>
+          <div class="or">OU REJOINDRE</div>
 
-          <input id="joinNickname" maxlength="18" placeholder="Ton pseudo joueur (si différent)" autocomplete="off">
-          <input id="roomcode" maxlength="6" inputmode="numeric" placeholder="Code du salon à 6 chiffres" autocomplete="off">
+          <input id="joinNickname" maxlength="18" placeholder="Pseudo joueur (si différent)" autocomplete="off">
+          <input id="roomcode" maxlength="6" inputmode="numeric" placeholder="Code à 6 chiffres" autocomplete="off">
           <button id="join" type="button">Rejoindre le salon</button>
         </div>
       </section>
 
       <section id="lobby" class="panel hidden">
-        <div class="eyebrow">🥂 SALON D’ATTENTE</div>
+        <div class="eyebrow">SALON D’ATTENTE</div>
         <div class="code" id="codeDisplay">------</div>
         <div id="players" class="players"></div>
-
-        <div id="hostJokerBrief" class="muted tiny hidden" style="margin-bottom:10px;">
-          Rappel animateur : tu es hors jeu. Chaque joueur dispose de <b>✂️ 50/50</b>, <b>✨ ×2</b> et <b>⚡ -10s</b>
-          (50/50 et -10s sont bloqués en réponse libre).
-        </div>
-
         <button id="start" class="primary hidden" type="button">Lancer la partie</button>
         <p id="lobbyHint" class="muted tiny"></p>
       </section>
@@ -82,34 +73,22 @@
           <div id="answers" class="answers"></div>
         </div>
 
-        <div id="jokerLegend" class="jokerTitle">JOKERS (3 PAR JOUEUR)</div>
+        <div class="jokerTitle">JOKERS (3 PAR JOUEUR)</div>
         <div class="jokers">
-          <button type="button" data-joker="fifty" aria-label="Joker 50/50">
-            <span class="joker-sym" aria-hidden="true">✂️</span>
-            <span class="joker-name">50/50</span>
-            <small>QCM</small>
-          </button>
-          <button type="button" data-joker="double" aria-label="Joker fois 2">
-            <span class="joker-sym" aria-hidden="true">✨</span>
-            <span class="joker-name">×2</span>
-            <small>Points</small>
-          </button>
-          <button type="button" data-joker="chrono" aria-label="Joker Chrono moins 10 secondes">
-            <span class="joker-sym" aria-hidden="true">⚡</span>
-            <span class="joker-name">-10s</span>
-            <small>Sabotage</small>
-          </button>
+          <button type="button" data-joker="fifty">✂️ 50/50 <small>QCM</small></button>
+          <button type="button" data-joker="double">✨ ×2 <small>Points</small></button>
+          <button type="button" data-joker="chrono">⚡ -10s <small>Sabotage</small></button>
         </div>
         <p id="jokerNote" class="muted tiny"></p>
 
         <div id="hostControls" class="hidden" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;">
           <button id="hostNext" class="primary" type="button">Passer / Valider</button>
           <button id="hostCheckpoint" class="secondary" type="button">Checkpoint</button>
-          <button id="hostFinish" class="secondary" type="button">Terminer</button>
+          <button type="button" class="secondary" data-host-finish>Terminer</button>
         </div>
 
         <div class="gamebar" style="margin-top:16px;">
-          <span class="eyebrow">CLASSEMENT EN DIRECT</span>
+          <span class="eyebrow">CLASSEMENT</span>
           <span id="answered" class="muted tiny"></span>
         </div>
         <div id="scores" class="players"></div>
@@ -119,18 +98,18 @@
       </section>
 
       <section id="review" class="panel hidden">
-        <div class="eyebrow">VALIDATION ORTHOGRAPHE · ANIMATEUR</div>
+        <div class="eyebrow">VALIDATION ORTHOGRAPHE</div>
         <h2>Réponses libres à valider</h2>
         <p id="reviewExpected" class="muted tiny"></p>
         <div id="reviewList" class="players"></div>
         <div id="reviewActions" class="hidden" style="margin-top:12px;">
           <button id="confirmReview" class="primary" type="button">Valider les points</button>
         </div>
-        <p id="reviewWait" class="muted tiny">En attente de la validation de l’animateur…</p>
+        <p id="reviewWait" class="muted tiny">En attente de l’animateur…</p>
       </section>
 
       <section id="checkpoint" class="panel hidden">
-        <div class="eyebrow">PAUSE CHECKPOINT</div>
+        <div class="eyebrow">CHECKPOINT</div>
         <h2>Classement &amp; jokers</h2>
         <div id="checkpointScores" class="players"></div>
         <div id="checkpointJokers" class="players"></div>
@@ -138,7 +117,7 @@
           <button id="hostResume" class="primary" type="button">Reprendre</button>
           <button type="button" class="secondary" data-host-finish>Terminer</button>
         </div>
-        <p id="checkpointWait" class="muted tiny">L’animateur prépare la reprise…</p>
+        <p id="checkpointWait" class="muted tiny">Pause animateur…</p>
       </section>
 
       <section id="reveal" class="panel hidden">
