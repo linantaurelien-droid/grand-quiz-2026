@@ -9,8 +9,8 @@
 <body>
   <div class="shell">
     <header>
-      <div class="brand">Le grand Quizz <b>2026</b></div>
-      <div class="tag">RÉVEILLON · 5 MANCHES</div>
+      <div class="brand">🥂 Le grand Quizz <b>2026</b></div>
+      <div class="tag">✨ RÉVEILLON · 5 MANCHES</div>
       <div class="header-actions">
         <button id="soundToggle" class="secondary" type="button">🔇 Son OFF</button>
         <button id="tvToggle" class="secondary hidden" type="button">📺 Mode TV</button>
@@ -19,7 +19,7 @@
 
     <main class="shell" style="padding:0;">
       <section id="home" class="panel hero">
-        <div class="eyebrow">PLATEAU MULTIJOUEUR · SMARTPHONES &amp; TV</div>
+        <div class="eyebrow">🎆 PLATEAU MULTIJOUEUR · SMARTPHONES &amp; TV</div>
         <h1>Le grand Quizz <span>2026</span></h1>
         <p class="muted">
           50 questions réparties en 5 manches à thème, dont une manche sans choix multiple validée par l’animateur,
@@ -39,13 +39,13 @@
       </section>
 
       <section id="lobby" class="panel hidden">
-        <div class="eyebrow">SALON D’ATTENTE</div>
+        <div class="eyebrow">🥂 SALON D’ATTENTE</div>
         <div class="code" id="codeDisplay">------</div>
         <div id="players" class="players"></div>
 
         <div id="hostJokerBrief" class="muted tiny hidden" style="margin-bottom:10px;">
-          Rappel animateur : tu es hors jeu. Chaque joueur dispose de <b>50/50</b>, <b>×2</b> et <b>Chrono -10s</b>
-          (50/50 et Chrono -10s sont bloqués en réponse libre).
+          Rappel animateur : tu es hors jeu. Chaque joueur dispose de <b>✂️ 50/50</b>, <b>✨ ×2</b> et <b>⚡ -10s</b>
+          (50/50 et -10s sont bloqués en réponse libre).
         </div>
 
         <button id="start" class="primary hidden" type="button">Lancer la partie</button>
@@ -84,9 +84,21 @@
 
         <div id="jokerLegend" class="jokerTitle">JOKERS (3 PAR JOUEUR)</div>
         <div class="jokers">
-          <button type="button" data-joker="fifty">50/50 <small>QCM</small></button>
-          <button type="button" data-joker="double">×2 <small>Points</small></button>
-          <button type="button" data-joker="chrono">Chrono -10s <small>Sabotage</small></button>
+          <button type="button" data-joker="fifty" aria-label="Joker 50/50">
+            <span class="joker-sym" aria-hidden="true">✂️</span>
+            <span class="joker-name">50/50</span>
+            <small>QCM</small>
+          </button>
+          <button type="button" data-joker="double" aria-label="Joker fois 2">
+            <span class="joker-sym" aria-hidden="true">✨</span>
+            <span class="joker-name">×2</span>
+            <small>Points</small>
+          </button>
+          <button type="button" data-joker="chrono" aria-label="Joker Chrono moins 10 secondes">
+            <span class="joker-sym" aria-hidden="true">⚡</span>
+            <span class="joker-name">-10s</span>
+            <small>Sabotage</small>
+          </button>
         </div>
         <p id="jokerNote" class="muted tiny"></p>
 
@@ -142,13 +154,13 @@
       </section>
 
       <section id="finished" class="panel hidden">
-        <div class="eyebrow">FIN DE PARTIE</div>
+        <div class="eyebrow">🎉 FIN DE PARTIE</div>
         <h2 id="winner"></h2>
         <div id="finalScores" class="players"></div>
       </section>
     </main>
 
-    <footer>Bon réveillon · Le grand Quizz 2026</footer>
+    <footer>🥂 Bon réveillon · Le grand Quizz 2026</footer>
   </div>
 
   <div id="toast" class="toast hidden"></div>
