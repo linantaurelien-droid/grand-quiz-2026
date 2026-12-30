@@ -1,8 +1,7 @@
-
 {
   "name": "le-grand-quizz-2026",
   "version": "1.0.0",
-  "description": "Le grand Quizz 2026 — Spécial Réveillon (Express + Socket.IO)",
+  "description": "Le grand Quizz 2026 - Express + Socket.IO",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
