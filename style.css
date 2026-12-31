@@ -17,10 +17,7 @@ body {
               linear-gradient(180deg, #0b071d, var(--bg));
 }
 .shell { width: min(920px, 100%); margin: 0 auto; padding: 16px; }
-header {
-  display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
-  padding: 12px 16px; border-radius: 16px; background: rgba(20, 11, 42, 0.92); border: 1px solid var(--border);
-}
+header { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; padding: 12px 16px; border-radius: 16px; background: rgba(20, 11, 42, 0.92); border: 1px solid var(--border); }
 .brand b { color: var(--gold); }
 .tag { font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); color: var(--gold); }
 .header-actions { display: flex; gap: 8px; }
@@ -41,28 +38,16 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 .code { font-size: clamp(32px, 7vw, 52px); letter-spacing: 0.22em; font-weight: 850; color: var(--gold); margin: 8px 0; }
 .players { display: grid; gap: 8px; margin: 12px 0; }
 .player, .scoreline { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(11, 7, 26, 0.72); border: 1px solid rgba(255, 216, 107, 0.16); }
-.round-steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-.round-step { height: 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); }
-.round-step.done { background: var(--ok); }
-.round-step.active { background: var(--gold); }
 .gamebar { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
 #clock { font-size: 28px; font-weight: 800; color: var(--gold); }
-#clock.urgent { color: var(--ruby); }
-.meter { height: 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); overflow: hidden; margin: 8px 0 12px; }
-#meterFill { height: 100%; width: 100%; background: linear-gradient(90deg, var(--ok), var(--gold), var(--ruby)); }
-.lower-third { display: flex; gap: 8px; align-items: center; padding: 8px 12px; border-left: 4px solid var(--gold); border-radius: 8px; background: rgba(255, 216, 107, 0.12); margin-bottom: 10px; }
-.level { font-size: 12px; color: var(--gold); font-weight: 700; }
-.question h2 { font-size: clamp(20px, 3.4vw, 30px); margin: 8px 0 14px; }
-.answers { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.modes, .jokers { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 12px 0; }
+.modes button small, .jokers button small { display: block; font-size: 10px; color: var(--muted); }
+.answers { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 12px; }
 .answer { display: flex; align-items: center; gap: 10px; text-align: left; }
 .answer span { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: rgba(255, 216, 107, 0.2); color: var(--gold); font-weight: 800; }
 .answer.selected { border-color: var(--gold); background: rgba(255, 216, 107, 0.22); }
-.answer.removed { opacity: 0.25; text-decoration: line-through; }
 .open-answer { display: flex; gap: 10px; grid-column: 1 / -1; }
-.jokerTitle { margin-top: 14px; font-size: 11px; letter-spacing: 0.14em; color: var(--gold); font-weight: 700; }
-.jokers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 8px; }
-.jokers button small { display: block; font-size: 10px; color: var(--muted); }
 .jokers button.used { opacity: 0.35; border-style: dashed; }
 .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); padding: 10px 18px; border-radius: 999px; background: #180d33; border: 1px solid var(--gold); color: var(--gold); font-weight: 700; z-index: 50; }
 footer { text-align: center; color: var(--muted); font-size: 12px; margin: 16px 0; }
-body.tv-mode .answers, body.tv-mode .open-answer, body.tv-mode .jokers, body.tv-mode .jokerTitle { display: none; }
+body.tv-mode #modePicker, body.tv-mode .answers, body.tv-mode .jokers { display: none; }
