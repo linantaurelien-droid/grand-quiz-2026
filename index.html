@@ -10,7 +10,7 @@
   <div class="shell">
     <header>
       <div class="brand">🥂 Le grand Quizz <b>2026</b></div>
-      <div class="tag">🎯 DUO · CARRÉ · CASH · SANS ÉLIMINATION</div>
+      <div class="tag">🎯 5 MANCHES · 50 Q · SANS ÉLIMINATION</div>
       <div class="header-actions">
         <button id="soundToggle" class="secondary" type="button">🔇 Son OFF</button>
         <button id="tvToggle" class="secondary hidden" type="button">📺 Mode TV</button>
@@ -21,7 +21,7 @@
       <section id="home" class="panel hero">
         <div class="eyebrow">PLATEAU MULTIJOUEUR</div>
         <h1>Duo, Carré <span>ou Cash</span></h1>
-        <p class="muted">Choisis ton niveau de risque à chaque question : Duo (1 pt), Carré (2 pts) ou Cash sans choix (4 pts).</p>
+        <p class="muted">5 manches de 10 questions : Duo (1 pt), Carré (2 pts) ou Cash (4 pts) + Dernière chance (+3 pts).</p>
         <p class="muted tiny">✨ 100 % sans élimination : tout le monde joue jusqu’à la finale du 31 décembre.</p>
         <div class="entry">
           <input id="nickname" maxlength="18" placeholder="Pseudo animateur (hors jeu)" autocomplete="off">
@@ -34,7 +34,7 @@
       </section>
 
       <section id="lobby" class="panel hidden">
-        <div class="eyebrow">SALON D’ATTENTE · TOUS EN FINALE</div>
+        <div class="eyebrow">SALON D’ATTENTE · 5 MANCHES</div>
         <div class="code" id="codeDisplay">------</div>
         <div id="players" class="players"></div>
         <button id="start" class="primary hidden" type="button">Lancer la partie</button>
@@ -43,7 +43,10 @@
 
       <section id="game" class="panel hidden">
         <div class="gamebar">
-          <div id="round" class="eyebrow"></div>
+          <div>
+            <div id="round" class="eyebrow"></div>
+            <div id="roundTitle" class="muted tiny"></div>
+          </div>
           <div id="clock">25</div>
         </div>
         <div class="question">
@@ -91,6 +94,16 @@
         <div id="reviewList" class="players"></div>
         <div id="reviewActions" class="hidden" style="margin-top:12px;">
           <button id="confirmReview" class="primary" type="button">Valider les points</button>
+        </div>
+      </section>
+
+      <section id="checkpoint" class="panel hidden">
+        <div class="eyebrow">PAUSE CHECKPOINT · FIN DE MANCHE</div>
+        <h2 id="checkpointTitle">Classement intermédiaire</h2>
+        <div id="checkpointScores" class="players"></div>
+        <div id="checkpointHostActions" class="hidden" style="display:flex;gap:8px;margin-top:12px;">
+          <button id="hostResume" class="primary" type="button">Manche suivante</button>
+          <button type="button" class="secondary" data-host-finish>Terminer</button>
         </div>
       </section>
 
