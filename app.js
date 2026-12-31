@@ -10,7 +10,7 @@ let soundEnabled = false;
 let audioCtx = null;
 let tvMode = false;
 
-const sections = ['home', 'lobby', 'game', 'review', 'reveal', 'finished'];
+const sections = ['home', 'lobby', 'game', 'review', 'checkpoint', 'reveal', 'finished'];
 
 function beep(freq = 660, duration = 0.08, type = 'sine', gainVal = 0.07) {
   if (!soundEnabled) return;
@@ -93,6 +93,7 @@ $('join').onclick = () => {
 $('start').onclick = () => socket.emit('game:start');
 $('hostNext').onclick = () => socket.emit('host:next');
 $('hostNextFromReveal').onclick = () => socket.emit('host:next');
+$('hostResume').onclick = () => socket.emit('host:resume');
 $('confirmReview').onclick = () => socket.emit('host:review:confirm');
 document.querySelectorAll('[data-host-finish]').forEach((b) => {
   b.onclick = () => socket.emit('host:finish');
@@ -203,7 +204,8 @@ function renderRoom() {
         toast('🍀 Dernière chance ! +3 pts bonus sur bonne réponse.');
       }
     }
-    $('round').textContent = `QUESTION ${q.number}/${room.totalQuestions}`;
+    $('round').textContent = `MANCHE ${q.roundIndex + 1}/${room.totalRounds} · Q${q.roundQuestion}/10 (${q.number}/${room.totalQuestions})`;
+    $('roundTitle').textContent = q.roundTitle;
     $('category').textContent = q.cat.toUpperCase();
     $('question').textContent = q.q;
     $('lastChanceBanner')?.classList.toggle('hidden', !q.isLastQuestion);
@@ -253,6 +255,13 @@ function renderRoom() {
       });
     }
     $('reviewActions').classList.toggle('hidden', !host);
+  } else if (room.status === 'checkpoint') {
+    clearInterval(ticker);
+    show('checkpoint');
+    $('checkpointTitle').textContent = `Fin de la manche ${Math.ceil(room.qIndex / 10)} / ${room.totalRounds}`;
+    const sorted = [...room.players].sort((a, b) => b.score - a.score);
+    $('checkpointScores').innerHTML = sorted.map((p, i) => `<div class="scoreline"><span>${['🥇', '🥈', '🥉'][i] || '•'} ${esc(p.name)}</span><b>${p.score} pts</b></div>`).join('');
+    $('checkpointHostActions').classList.toggle('hidden', !host);
   } else if (room.status === 'reveal') {
     clearInterval(ticker);
     show('reveal');
