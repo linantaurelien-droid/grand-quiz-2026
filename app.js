@@ -188,7 +188,9 @@ function renderRoom() {
     $('players').innerHTML = hostRow + rows;
     $('start').classList.toggle('hidden', !host);
     $('start').disabled = room.players.length < 1;
-    $('lobbyHint').textContent = host ? 'Prêt à lancer.' : 'En attente de l’animateur…';
+    $('lobbyHint').textContent = host
+      ? (room.players.length < 1 ? 'En attente d’au moins 1 joueur. Les règles sont affichées ci-dessus.' : 'Tout le monde a lu les règles ? Lance la partie.')
+      : 'Lis les règles ci-dessus — l’animateur va lancer la partie…';
   } else if (room.status === 'playing') {
     show('game');
     $('hostControls').classList.toggle('hidden', !host);
