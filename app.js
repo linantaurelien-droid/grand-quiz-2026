@@ -29,6 +29,14 @@ function beep(freq = 660, duration = 0.08, type = 'sine', gainVal = 0.07) {
   } catch (_) {}
 }
 
+function playLastChanceFanfare() {
+  if (!soundEnabled) return;
+  const notes = [523.25, 659.25, 783.99, 1046.5];
+  notes.forEach((freq, idx) => {
+    setTimeout(() => beep(freq, idx === notes.length - 1 ? 0.28 : 0.11, 'triangle', 0.09), idx * 110);
+  });
+}
+
 function toast(msg) {
   const el = $('toast');
   if (!el) return;
@@ -174,10 +182,15 @@ function renderRoom() {
       answered = false;
       $('answers').innerHTML = '';
       $('modePicker').classList.toggle('hidden', host);
+      if (q.isLastQuestion) {
+        playLastChanceFanfare();
+        toast('🍀 Dernière chance ! +3 pts bonus sur bonne réponse.');
+      }
     }
     $('round').textContent = `QUESTION ${q.number}/${room.totalQuestions}`;
     $('category').textContent = q.cat.toUpperCase();
     $('question').textContent = q.q;
+    $('lastChanceBanner')?.classList.toggle('hidden', !q.isLastQuestion);
 
     const me = room.players.find((p) => p.id === socket.id);
     document.querySelectorAll('[data-joker]').forEach((b) => {
@@ -226,7 +239,8 @@ function renderRoom() {
     $('explanation').textContent = res.why;
     $('roundScores').innerHTML = [...res.rows].sort((a, b) => b.score - a.score).map((p) => {
       const rep = p.text ? ` — « ${esc(p.text)} »` : '';
-      return `<div class="scoreline"><span>${esc(p.name)} [${p.mode.toUpperCase()}]${rep} ${p.correct ? '✓' : '—'}</span><b>+${p.points} · ${p.score} pts</b></div>`;
+      const bonus = p.lastChanceBonus ? ` 🍀+${p.lastChanceBonus}` : '';
+      return `<div class="scoreline"><span>${esc(p.name)} [${p.mode.toUpperCase()}]${rep} ${p.correct ? '✓' : '—'}${bonus}</span><b>+${p.points} · ${p.score} pts</b></div>`;
     }).join('');
     $('revealHostActions').classList.toggle('hidden', !host);
   } else if (room.status === 'finished') {
