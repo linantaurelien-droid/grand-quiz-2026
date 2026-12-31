@@ -100,7 +100,7 @@ document.querySelectorAll('[data-host-finish]').forEach((b) => {
 
 document.querySelectorAll('[data-mode]').forEach((btn) => {
   btn.onclick = () => {
-    if (isHost() || pickedMode || answered) return;
+    if (isHost() || pickedMode || answered || room?.clockPaused) return;
     const mode = btn.dataset.mode;
     socket.emit('mode:pick', { mode }, (res) => {
       if (!res?.ok) return;
@@ -114,7 +114,7 @@ document.querySelectorAll('[data-mode]').forEach((btn) => {
 
 document.querySelectorAll('[data-joker]').forEach((btn) => {
   btn.onclick = () => {
-    if (isHost() || answered) return;
+    if (isHost() || answered || room?.clockPaused) return;
     socket.emit('joker:use', { joker: btn.dataset.joker });
     beep(880);
   };
@@ -158,6 +158,22 @@ function renderAnswerArea(mode, options) {
   });
 }
 
+function renderHostChoices(q) {
+  const panel = $('hostChoicesPanel');
+  const list = $('hostChoicesList');
+  if (!panel || !list) return;
+  const showPanel = isHost() && Array.isArray(q?.hostChoices) && q.hostChoices.length > 0;
+  panel.classList.toggle('hidden', !showPanel);
+  if (!showPanel) return;
+
+  list.innerHTML = q.hostChoices
+    .map((label, idx) => {
+      const isRight = idx === q.hostCorrectIndex;
+      return `<div class="player"><span><b>${'ABCD'[idx]}</b> · ${esc(label)}</span><b>${isRight ? '✓ Bonne réponse' : ''}</b></div>`;
+    })
+    .join('');
+}
+
 function renderRoom() {
   if (!room) return;
   const host = isHost();
@@ -191,21 +207,27 @@ function renderRoom() {
     $('category').textContent = q.cat.toUpperCase();
     $('question').textContent = q.q;
     $('lastChanceBanner')?.classList.toggle('hidden', !q.isLastQuestion);
+    $('pauseBanner')?.classList.toggle('hidden', !room.clockPaused);
+    renderHostChoices(q);
 
     const me = room.players.find((p) => p.id === socket.id);
     document.querySelectorAll('[data-joker]').forEach((b) => {
       const k = b.dataset.joker;
-      b.disabled = host || answered || !me?.jokers?.[k];
+      b.disabled = host || answered || room.clockPaused || !me?.jokers?.[k];
       b.classList.toggle('used', !host && !me?.jokers?.[k]);
     });
 
     clearInterval(ticker);
-    const tick = () => {
-      const left = Math.max(0, Math.ceil((q.endsAt - Date.now()) / 1000));
+    const renderClock = () => {
+      const left = room.clockPaused
+        ? Math.max(0, Math.ceil((room.remainingMs || 0) / 1000))
+        : Math.max(0, Math.ceil((q.endsAt - Date.now()) / 1000));
       $('clock').textContent = left;
     };
-    tick();
-    ticker = setInterval(tick, 200);
+    renderClock();
+    if (!room.clockPaused) {
+      ticker = setInterval(renderClock, 200);
+    }
 
     const sorted = [...room.players].sort((a, b) => b.score - a.score);
     $('scores').innerHTML = sorted.map((p, i) => {
