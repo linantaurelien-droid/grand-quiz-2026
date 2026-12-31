@@ -87,6 +87,7 @@ const QUESTIONS = [
 ];
 
 const POINTS_BY_MODE = { duo: 1, carre: 2, cash: 4 };
+const LAST_CHANCE_BONUS = 3;
 const rooms = new Map();
 
 function normalizeText(str) {
@@ -149,6 +150,7 @@ function publicRoom(room) {
     question: q
       ? {
           number: room.qIndex + 1,
+          isLastQuestion: room.qIndex === room.questions.length - 1,
           cat: q.cat,
           q: q.q,
           choices: q.choices,
@@ -219,6 +221,7 @@ function revealQuestion(room, cashOverride = null) {
   if (room.status !== 'playing' && room.status !== 'review') return;
   clearTimers(room);
   const q = room.questions[room.qIndex];
+  const isLastQuestion = room.qIndex === room.questions.length - 1;
   const rows = [];
 
   for (const p of room.players.values()) {
@@ -234,10 +237,16 @@ function revealQuestion(room, cashOverride = null) {
     }
 
     let points = 0;
+    let lastChanceBonus = 0;
+
     if (ok) {
       p.correctCount += 1;
       points = POINTS_BY_MODE[mode] || 2;
       if (room.pendingDouble.has(p.id)) points *= 2;
+      if (isLastQuestion) {
+        lastChanceBonus = LAST_CHANCE_BONUS;
+        points += lastChanceBonus;
+      }
       p.score += points;
     }
 
@@ -248,6 +257,7 @@ function revealQuestion(room, cashOverride = null) {
       text: mode === 'cash' ? (ans?.text || '') : (ans?.choice !== undefined ? q.choices[ans.choice] : ''),
       correct: ok,
       points,
+      lastChanceBonus,
       score: p.score
     });
   }
@@ -257,6 +267,7 @@ function revealQuestion(room, cashOverride = null) {
   room.result = {
     answerText: q.answer,
     why: q.why,
+    isLastQuestion,
     rows
   };
   io.to(room.code).emit('room:update', publicRoom(room));
