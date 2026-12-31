@@ -10,7 +10,7 @@
   <div class="shell">
     <header>
       <div class="brand">🥂 Le grand Quizz <b>2026</b></div>
-      <div class="tag">🎯 DUO · CARRÉ · CASH</div>
+      <div class="tag">🎯 DUO · CARRÉ · CASH · SANS ÉLIMINATION</div>
       <div class="header-actions">
         <button id="soundToggle" class="secondary" type="button">🔇 Son OFF</button>
         <button id="tvToggle" class="secondary hidden" type="button">📺 Mode TV</button>
@@ -22,6 +22,7 @@
         <div class="eyebrow">PLATEAU MULTIJOUEUR</div>
         <h1>Duo, Carré <span>ou Cash</span></h1>
         <p class="muted">Choisis ton niveau de risque à chaque question : Duo (1 pt), Carré (2 pts) ou Cash sans choix (4 pts).</p>
+        <p class="muted tiny">✨ 100 % sans élimination : tout le monde joue jusqu’à la finale du 31 décembre.</p>
         <div class="entry">
           <input id="nickname" maxlength="18" placeholder="Pseudo animateur (hors jeu)" autocomplete="off">
           <button id="create" class="primary" type="button">Créer un salon (Animateur)</button>
@@ -33,7 +34,7 @@
       </section>
 
       <section id="lobby" class="panel hidden">
-        <div class="eyebrow">SALON D’ATTENTE</div>
+        <div class="eyebrow">SALON D’ATTENTE · TOUS EN FINALE</div>
         <div class="code" id="codeDisplay">------</div>
         <div id="players" class="players"></div>
         <button id="start" class="primary hidden" type="button">Lancer la partie</button>
@@ -97,7 +98,7 @@
       </section>
 
       <section id="finished" class="panel hidden">
-        <div class="eyebrow">🎉 FIN DE PARTIE</div>
+        <div class="eyebrow">🎉 FINALE · TOUS LES JOUEURS CLASSÉS</div>
         <h2 id="winner"></h2>
         <div id="finalScores" class="players"></div>
       </section>
