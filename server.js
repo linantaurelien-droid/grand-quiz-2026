@@ -13,76 +13,112 @@ app.use(express.static(__dirname));
 
 const QUESTIONS = [
   {
-    cat: 'Réveillon',
-    q: 'Dans quel pays mange-t-on 12 grains de raisin aux 12 coups de minuit ?',
-    choices: ['Espagne', 'Portugal', 'Italie', 'Argentine'],
+    cat: 'Mythologie',
+    q: 'Dans la mythologie nordique, quel est le nom du cheval à huit pattes d’Odin ?',
+    choices: ['Sleipnir', 'Fenrir', 'Jörmungand', 'Huginn'],
     correct: 0,
-    answer: 'Espagne',
-    accept: ['espagne'],
-    why: 'Tradition des uvas de la suerte à la Puerta del Sol.'
+    answer: 'Sleipnir',
+    accept: ['sleipnir'],
+    why: 'Engendré par Loki, Sleipnir galope sur terre, mer et ciel.'
   },
   {
-    cat: 'Histoire',
-    q: 'En quelle année a eu lieu la première descente de la boule à Times Square ?',
-    choices: ['1899', '1907', '1923', '1936'],
-    correct: 1,
-    answer: '1907',
-    accept: ['1907'],
-    why: 'La tradition a débuté le 31 décembre 1907.'
+    cat: 'Musique',
+    q: 'Quel compositeur a écrit les « Quatre Saisons » ?',
+    choices: ['Antonio Vivaldi', 'Johann Sebastian Bach', 'Georg Friedrich Haendel', 'Claudio Monteverdi'],
+    correct: 0,
+    answer: 'Antonio Vivaldi',
+    accept: ['vivaldi', 'antonio vivaldi'],
+    why: 'Recueil de concertos publié en 1725 à Amsterdam.'
   },
   {
-    cat: 'Littérature',
-    q: 'Quel écrivain français a écrit « Les Misérables » ?',
-    choices: ['Victor Hugo', 'Émile Zola', 'Gustave Flaubert', 'Honoré de Balzac'],
+    cat: 'Astronomie',
+    q: 'Quelle est la plus grande lune de Saturne ?',
+    choices: ['Titan', 'Europe', 'Ganymède', 'Io'],
     correct: 0,
-    answer: 'Victor Hugo',
-    accept: ['hugo', 'victor hugo'],
-    why: 'Roman publié en 1862.'
+    answer: 'Titan',
+    accept: ['titan'],
+    why: 'Titan possède une atmosphère dense riche en azote.'
+  },
+  {
+    cat: 'Cinéma',
+    q: 'Qui a réalisé le film « Parasite » (Palme d’or 2019) ?',
+    choices: ['Bong Joon-ho', 'Park Chan-wook', 'Wong Kar-wai', 'Hirokazu Kore-eda'],
+    correct: 0,
+    answer: 'Bong Joon-ho',
+    accept: ['bong joon-ho', 'bong joon ho', 'bong'],
+    why: 'Premier film non anglophone à remporter l’Oscar du meilleur film.'
   },
   {
     cat: 'Géographie',
-    q: 'Quel fleuve traverse le plus de pays en Europe ?',
-    choices: ['Danube', 'Rhin', 'Elbe', 'Loire'],
+    q: 'Quel désert couvre une grande partie du nord du Chili et constitue l’un des plus arides au monde ?',
+    choices: ['Atacama', 'Namib', 'Mojave', 'Rub al-Khali'],
     correct: 0,
-    answer: 'Danube',
-    accept: ['danube', 'le danube'],
-    why: 'Le Danube traverse ou borde une dizaine de pays.'
+    answer: 'Atacama',
+    accept: ['atacama', 'le desert d atacama'],
+    why: 'Certaines stations de l’Atacama n’enregistrent presque aucune pluie.'
   },
   {
-    cat: 'Science et vie',
-    q: 'Quel organite produit l’essentiel de l’ATP par respiration cellulaire ?',
-    choices: ['Mitochondrie', 'Appareil de Golgi', 'Lysosome', 'Ribosome'],
+    cat: 'Chimie',
+    q: 'Quel gaz noble est utilisé dans les enseignes lumineuses rouge-orangé traditionnelles ?',
+    choices: ['Néon', 'Argon', 'Xénon', 'Krypton'],
     correct: 0,
-    answer: 'Mitochondrie',
-    accept: ['mitochondrie', 'la mitochondrie'],
-    why: 'La mitochondrie assure la phosphorylation oxydative.'
+    answer: 'Néon',
+    accept: ['neon'],
+    why: 'Sous décharge électrique, le néon émet une lueur rouge-orangé.'
   },
   {
-    cat: 'Gastronomie',
-    q: 'Quel terme désigne un champagne sans ajout de sucre après dégorgement ?',
-    choices: ['Brut Nature', 'Extra-Sec', 'Demi-sec', 'Doux'],
+    cat: 'Architecture',
+    q: 'Dans quelle ville se trouve la Sagrada Família ?',
+    choices: ['Barcelone', 'Valence', 'Séville', 'Bilbao'],
     correct: 0,
-    answer: 'Brut Nature',
-    accept: ['brut nature', 'pas dose', 'pas dosé'],
-    why: '0 g/L de liqueur d’expédition ajoutée.'
+    answer: 'Barcelone',
+    accept: ['barcelone'],
+    why: 'Basilique conçue par Antoni Gaudí, en chantier depuis 1882.'
   },
   {
-    cat: 'Histoire',
-    q: 'En quelle année a été signée la paix de Westphalie ?',
-    choices: ['1648', '1618', '1659', '1713'],
+    cat: 'Sport',
+    q: 'Combien de joueurs composent une équipe sur le terrain au volley-ball ?',
+    choices: ['6', '5', '7', '8'],
     correct: 0,
-    answer: '1648',
-    accept: ['1648'],
-    why: 'Traités de 1648 mettant fin à la guerre de Trente Ans.'
+    answer: '6',
+    accept: ['6', 'six'],
+    why: 'Trois joueurs à l’avant et trois à l’arrière.'
   },
   {
-    cat: 'Littérature',
-    q: 'Qui a écrit « Le Comte de Monte-Cristo » ?',
-    choices: ['Alexandre Dumas', 'Jules Verne', 'Guy de Maupassant', 'George Sand'],
+    cat: 'Langues',
+    q: 'Quel est le système d’écriture traditionnel utilisé pour le coréen ?',
+    choices: ['Hangeul', 'Hiragana', 'Pinyin', 'Cyrillique'],
     correct: 0,
-    answer: 'Alexandre Dumas',
-    accept: ['dumas', 'alexandre dumas'],
-    why: 'Publié en feuilleton de 1844 à 1846.'
+    answer: 'Hangeul',
+    accept: ['hangeul', 'hangul'],
+    why: 'Alphabet promulgué au XVe siècle sous le roi Sejong.'
+  },
+  {
+    cat: 'Botanique',
+    q: 'De quel arbre récolte-t-on le liège ?',
+    choices: ['Chêne-liège', 'Cèdre de l’Atlas', 'Épicéa', 'Eucalyptus'],
+    correct: 0,
+    answer: 'Chêne-liège',
+    accept: ['chene liege', 'chene-liege', 'quercus suber'],
+    why: 'L’écorce est levée environ tous les 9 à 12 ans sans abattre l’arbre.'
+  },
+  {
+    cat: 'Informatique',
+    q: 'Quel protocole permet de chiffrer le trafic web entre navigateur et serveur ?',
+    choices: ['HTTPS', 'FTP', 'SMTP', 'Telnet'],
+    correct: 0,
+    answer: 'HTTPS',
+    accept: ['https'],
+    why: 'HTTP sécurisé par TLS.'
+  },
+  {
+    cat: 'Traditions',
+    q: 'En Grèce, quel gâteau du Nouvel An cache une pièce porte-bonheur ?',
+    choices: ['Vasilopita', 'Panettone', 'Stollen', 'Bûche'],
+    correct: 0,
+    answer: 'Vasilopita',
+    accept: ['vasilopita'],
+    why: 'La part contenant la pièce (flouri) porte chance pour l’année.'
   }
 ];
 
@@ -129,16 +165,20 @@ function buildDuoOptions(q) {
   return pair.map((idx) => ({ idx, label: q.choices[idx] }));
 }
 
-function publicRoom(room) {
+function publicRoom(room, viewerSocketId = null) {
   const q = room.questions[room.qIndex] || null;
   const picksObj = {};
   for (const [id, mode] of room.modes.entries()) picksObj[id] = mode;
+
+  const isHostViewer = viewerSocketId && viewerSocketId === room.hostId;
 
   return {
     code: room.code,
     hostId: room.hostId,
     hostPlayer: room.hostName ? { id: room.hostId, name: room.hostName } : null,
     status: room.status,
+    clockPaused: Boolean(room.clockPaused),
+    remainingMs: room.clockPaused ? room.remainingMs : Math.max(0, room.endsAt - Date.now()),
     qIndex: room.qIndex,
     totalQuestions: room.questions.length,
     answerCount: room.answers.size,
@@ -153,8 +193,10 @@ function publicRoom(room) {
           isLastQuestion: room.qIndex === room.questions.length - 1,
           cat: q.cat,
           q: q.q,
-          choices: q.choices,
-          endsAt: room.endsAt
+          endsAt: room.endsAt,
+          hostChoices: isHostViewer ? q.choices : null,
+          hostCorrectIndex: isHostViewer ? q.correct : null,
+          hostAnswerText: isHostViewer ? q.answer : null
         }
       : null,
     players: Array.from(room.players.values()).map((p) => ({
@@ -168,6 +210,13 @@ function publicRoom(room) {
   };
 }
 
+function emitRoomState(room) {
+  io.to(room.code).except(room.hostId).emit('room:update', publicRoom(room, null));
+  if (room.hostId) {
+    io.to(room.hostId).emit('room:update', publicRoom(room, room.hostId));
+  }
+}
+
 function clearTimers(room) {
   clearTimeout(room.qTimer);
 }
@@ -175,6 +224,8 @@ function clearTimers(room) {
 function startQuestion(room) {
   clearTimers(room);
   room.status = 'playing';
+  room.clockPaused = false;
+  room.remainingMs = 25000;
   room.modes = new Map();
   room.duoOptionsByPlayer = new Map();
   room.answers = new Map();
@@ -182,20 +233,23 @@ function startQuestion(room) {
   room.pendingReview = null;
   room.result = null;
   room.endsAt = Date.now() + 25000;
-  io.to(room.code).emit('room:update', publicRoom(room));
-  room.qTimer = setTimeout(() => onTimeUp(room), 25000);
+  emitRoomState(room);
+  room.qTimer = setTimeout(() => pauseClockForHostReveal(room), 25000);
 }
 
-function onTimeUp(room) {
+function pauseClockForHostReveal(room) {
   if (room.status !== 'playing') return;
-  const hasCash = Array.from(room.modes.values()).includes('cash');
-  if (hasCash) openCashReview(room);
-  else revealQuestion(room);
+  clearTimers(room);
+  room.clockPaused = true;
+  room.remainingMs = 0;
+  room.endsAt = Date.now();
+  emitRoomState(room);
 }
 
 function openCashReview(room) {
   if (room.status !== 'playing') return;
   clearTimers(room);
+  room.clockPaused = true;
   const q = room.questions[room.qIndex];
   const entries = [];
 
@@ -214,12 +268,13 @@ function openCashReview(room) {
 
   room.status = 'review';
   room.pendingReview = { answerText: q.answer, why: q.why, entries };
-  io.to(room.code).emit('room:update', publicRoom(room));
+  emitRoomState(room);
 }
 
 function revealQuestion(room, cashOverride = null) {
   if (room.status !== 'playing' && room.status !== 'review') return;
   clearTimers(room);
+  room.clockPaused = false;
   const q = room.questions[room.qIndex];
   const isLastQuestion = room.qIndex === room.questions.length - 1;
   const rows = [];
@@ -270,7 +325,7 @@ function revealQuestion(room, cashOverride = null) {
     isLastQuestion,
     rows
   };
-  io.to(room.code).emit('room:update', publicRoom(room));
+  emitRoomState(room);
 }
 
 io.on('connection', (socket) => {
@@ -284,6 +339,8 @@ io.on('connection', (socket) => {
       hostId: socket.id,
       hostName: cleanName,
       status: 'lobby',
+      clockPaused: false,
+      remainingMs: 25000,
       questions: shuffleArray(QUESTIONS),
       qIndex: 0,
       endsAt: 0,
@@ -300,7 +357,7 @@ io.on('connection', (socket) => {
     rooms.set(code, room);
     socket.join(code);
     socket.data.roomCode = code;
-    io.to(code).emit('room:update', publicRoom(room));
+    emitRoomState(room);
     cb?.({ ok: true, code });
   });
 
@@ -324,7 +381,7 @@ io.on('connection', (socket) => {
     });
     socket.join(clean);
     socket.data.roomCode = clean;
-    io.to(clean).emit('room:update', publicRoom(room));
+    emitRoomState(room);
     cb?.({ ok: true, code: clean });
   });
 
@@ -352,7 +409,7 @@ io.on('connection', (socket) => {
       payload.options = q.choices.map((label, idx) => ({ idx, label }));
     }
     cb?.({ ok: true, ...payload });
-    io.to(room.code).emit('room:update', publicRoom(room));
+    emitRoomState(room);
   });
 
   socket.on('answer:submit', ({ choice, text }) => {
@@ -369,18 +426,18 @@ io.on('connection', (socket) => {
       room.answers.set(socket.id, { choice: Number(choice) });
     }
 
-    io.to(room.code).emit('room:update', publicRoom(room));
-
     if (room.answers.size >= room.players.size) {
-      const hasCash = Array.from(room.modes.values()).includes('cash');
-      if (hasCash) openCashReview(room);
-      else revealQuestion(room);
+      clearTimers(room);
+      room.clockPaused = true;
+      room.remainingMs = Math.max(0, room.endsAt - Date.now());
     }
+
+    emitRoomState(room);
   });
 
   socket.on('joker:use', ({ joker }) => {
     const room = rooms.get(socket.data.roomCode);
-    if (!room || room.status !== 'playing' || !room.players.has(socket.id)) return;
+    if (!room || room.status !== 'playing' || room.clockPaused || !room.players.has(socket.id)) return;
     const player = room.players.get(socket.id);
     if (!player.jokers[joker]) return;
 
@@ -394,12 +451,12 @@ io.on('connection', (socket) => {
     } else if (joker === 'chrono') {
       room.endsAt = Math.max(Date.now() + 3000, room.endsAt - 10000);
       clearTimers(room);
-      room.qTimer = setTimeout(() => onTimeUp(room), Math.max(0, room.endsAt - Date.now()));
+      room.qTimer = setTimeout(() => pauseClockForHostReveal(room), Math.max(0, room.endsAt - Date.now()));
       room.jokerFeed.unshift({ playerName: player.name, joker: '⚡ -10s' });
       io.to(room.code).emit('joker:message', `⚡ ${player.name} coupe 10s !`);
     }
     room.jokerFeed = room.jokerFeed.slice(0, 10);
-    io.to(room.code).emit('room:update', publicRoom(room));
+    emitRoomState(room);
   });
 
   socket.on('host:review:toggle', ({ playerId, approved }) => {
@@ -407,7 +464,7 @@ io.on('connection', (socket) => {
     if (!room || room.hostId !== socket.id || room.status !== 'review' || !room.pendingReview) return;
     const entry = room.pendingReview.entries.find((e) => e.id === playerId);
     if (entry) entry.approved = Boolean(approved);
-    io.to(room.code).emit('room:update', publicRoom(room));
+    emitRoomState(room);
   });
 
   socket.on('host:review:confirm', () => {
@@ -435,7 +492,7 @@ io.on('connection', (socket) => {
     room.qIndex += 1;
     if (room.qIndex >= room.questions.length) {
       room.status = 'finished';
-      io.to(room.code).emit('room:update', publicRoom(room));
+      emitRoomState(room);
     } else {
       startQuestion(room);
     }
@@ -446,7 +503,7 @@ io.on('connection', (socket) => {
     if (!room || room.hostId !== socket.id) return;
     clearTimers(room);
     room.status = 'finished';
-    io.to(room.code).emit('room:update', publicRoom(room));
+    emitRoomState(room);
   });
 
   socket.on('disconnect', () => {
@@ -458,7 +515,7 @@ io.on('connection', (socket) => {
       return;
     }
     room.players.delete(socket.id);
-    io.to(room.code).emit('room:update', publicRoom(room));
+    emitRoomState(room);
   });
 });
 
